@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BarChart3, BellRing, BookOpen, CalendarDays, CheckSquare, GraduationCap, HandCoins, Handshake, LineChart, LogOut, Menu, Moon, Send, Sun, Target, Wallet, X, type LucideIcon } from 'lucide-react';
+import { BarChart3, BellRing, BookOpen, Building2, CalendarDays, CheckSquare, GraduationCap, HandCoins, Handshake, LineChart, LogOut, Menu, Moon, Send, Sun, Target, Wallet, X, type LucideIcon } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 
@@ -11,8 +11,8 @@ const groups: { title: string; items: Item[] }[] = [
   {
     title: 'Produktivitas',
     items: [
-      { to: '/produktivitas', label: 'Tugas & Habit', icon: CheckSquare },
-      { to: '/goals', label: 'Goals', icon: Target },
+      { to: '/produktivitas', label: 'Tugas & Kebiasaan', icon: CheckSquare },
+      { to: '/goals', label: 'Target', icon: Target },
       { to: '/ibadah', label: 'Ibadah', icon: Moon },
       { to: '/hafalan', label: 'Hafalan', icon: GraduationCap },
     ],
@@ -21,10 +21,11 @@ const groups: { title: string; items: Item[] }[] = [
     title: 'Keuangan',
     items: [
       { to: '/keuangan', label: 'Dompet & Transaksi', icon: Wallet },
+      { to: '/bisnis', label: 'Bisnis & Modal', icon: Building2 },
       { to: '/investasi', label: 'Investasi', icon: LineChart },
       { to: '/langganan', label: 'Langganan', icon: BellRing },
       { to: '/zakat', label: 'Zakat', icon: HandCoins },
-      { to: '/murobahah', label: 'Murobahah', icon: Handshake },
+      { to: '/murobahah', label: 'Murabahah', icon: Handshake },
     ],
   },
   {

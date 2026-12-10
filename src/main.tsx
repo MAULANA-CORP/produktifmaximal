@@ -17,6 +17,7 @@ import GuidePage from './pages/guide/GuidePage';
 import TelegramPage from './pages/TelegramPage';
 import HafalanPage from './pages/HafalanPage';
 import MurabahahPage from './pages/MurabahahPage';
+import BusinessPage from './pages/BusinessPage';
 import CalendarPage from './pages/CalendarPage';
 import './index.css';
 
@@ -41,6 +42,7 @@ function App() {
         <Route path="zakat" element={<ZakatPage />} />
         <Route path="hafalan" element={<HafalanPage />} />
         <Route path="murobahah" element={<MurabahahPage />} />
+        <Route path="bisnis" element={<BusinessPage />} />
         <Route path="kalender" element={<CalendarPage />} />
         <Route path="laporan" element={<ReportPage />} />
         <Route path="panduan" element={<GuidePage />} />

@@ -48,11 +48,11 @@ export default function SubscriptionPage() {
         <Stat label="Pemasukan langganan / bulan" value={formatRupiah(inMonthly)} tone="pass" />
         <Stat label="Beban langganan / bulan" value={formatRupiah(outMonthly)} tone="block" hint={`Bersih ${formatRupiah(inMonthly - outMonthly)}`} />
       </div>
-      <Tabs tabs={[{ id: 'bayar', label: 'Saya bayar' }, { id: 'jual', label: 'Saya jual ke klien' }]} value={tab} onChange={setTab} />
+      <Tabs tabs={[{ id: 'bayar', label: 'Yang saya bayar' }, { id: 'jual', label: 'Yang saya tagih' }]} value={tab} onChange={setTab} />
 
       <Section
-        title={tab === 'bayar' ? 'Langganan yang saya bayar' : 'Langganan yang saya jual'}
-        action={<button className="btn-ghost" onClick={() => setForm('new')}><Plus size={16} /> {tab === 'bayar' ? 'Langganan' : 'Klien'}</button>}
+        title={tab === 'bayar' ? 'Langganan yang saya bayar' : 'Langganan yang saya tagih dari klien'}
+        action={<button className="btn-ghost" onClick={() => setForm('new')}><Plus size={16} /> {tab === 'bayar' ? 'Tambah langganan' : 'Tambah tagihan'}</button>}
       >
         {rows.length ? (
           <ul className="divide-y divide-line">
@@ -130,7 +130,7 @@ function SubForm({ kind, row, reload, onClose }: { kind: Tab; row: Row | null; r
   }
 
   return (
-    <Modal title={`${row ? 'Edit' : 'Tambah'} ${kind === 'bayar' ? 'langganan' : 'langganan klien'}`} open onClose={onClose}>
+    <Modal title={`${row ? 'Edit' : 'Tambah'} ${kind === 'bayar' ? 'langganan' : 'tagihan klien'}`} open onClose={onClose}>
       <form onSubmit={save} className="space-y-4">
         <Field label={kind === 'bayar' ? 'Nama layanan' : 'Nama klien / perusahaan'}>
           <input className="input" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === 'bayar' ? 'Netflix, Internet IndiHome...' : 'PT Maju Jaya'} />
@@ -194,7 +194,7 @@ function PayModal({ row, accounts, reload, onClose }: { row: Row; accounts: Acco
   }
 
   return (
-    <Modal title={isPaid ? 'Sudah dibayar?' : 'Klien sudah bayar?'} open onClose={onClose}>
+    <Modal title={isPaid ? 'Tandai sudah saya bayar?' : 'Tandai klien sudah bayar?'} open onClose={onClose}>
       <p className="mb-4 text-sm text-muted">
         {row.title} · <span className="num text-ink">{formatRupiah(row.amount)}</span>. Tanggal berikutnya akan digeser ke <span className="num text-ink">{formatDate(next)}</span>.
       </p>

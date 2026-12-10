@@ -9,10 +9,10 @@ import { Empty, Field, MoneyInput, PageHeader, Section, Stat, Tabs } from '../co
 type LifeAccount = { id: string; name: string; archived: boolean };
 
 const roleLabel: Record<MurabahahRole, string> = {
-  penjual: 'Saya jual (terima cicilan)',
-  pembeli: 'Saya beli (bayar cicilan)',
-  pemilik_modal: 'Saya kasih modal',
-  mudharib: 'Saya yang jalankan usaha',
+  penjual: 'Saya penjual — terima cicilan',
+  pembeli: 'Saya pembeli — bayar cicilan',
+  pemilik_modal: 'Saya pemberi modal',
+  mudharib: 'Saya pengelola usaha',
 };
 
 const rolePaysMe: Record<MurabahahRole, boolean> = {
@@ -240,26 +240,26 @@ export default function MurabahahPage() {
     <div className="animate-rise">
       <PageHeader
         eyebrow="Keuangan"
-        title="Murobahah"
-        subtitle="Akad jual beli cicilan (murabahah) dan bagi hasil (mudharabah), sebagai pemilik modal maupun pelaksana."
+        title="Murabahah"
+        subtitle="Jual beli cicilan dan bagi hasil modal — dari sisi penjual, pembeli, pemodal, atau pengelola usaha."
         action={<button className="btn-gold inline-flex items-center gap-2" onClick={() => setAdding(true)}><Plus size={16} /> Akad baru</button>}
       />
       <Tabs
-        tabs={[{ id: 'murabahah', label: 'Murabahah (cicilan)' }, { id: 'mudharabah', label: 'Mudharabah (bagi hasil)' }]}
+        tabs={[{ id: 'murabahah', label: 'Jual beli cicilan' }, { id: 'mudharabah', label: 'Bagi hasil modal' }]}
         value={tab}
         onChange={setTab}
       />
       {tab === 'murabahah' ? (
         <div className="mb-6 grid gap-3 sm:grid-cols-3">
-          <Stat label="Akan saya terima" value={formatRupiah(incoming)} tone="pass" />
-          <Stat label="Akan saya bayar" value={formatRupiah(outgoing)} tone="block" />
+          <Stat label="Cicilan yang saya tagih" value={formatRupiah(incoming)} tone="pass" />
+          <Stat label="Cicilan yang saya bayar" value={formatRupiah(outgoing)} tone="block" />
           <Stat label="Akad aktif" value={String(active.length)} />
         </div>
       ) : (
         <div className="mb-6 grid gap-3 sm:grid-cols-3">
-          <Stat label="Modal di luar" value={formatRupiah(active.filter((c) => c.role === 'pemilik_modal').reduce((s, c) => s + Number(c.cost) - profitOf(c), 0))} tone="gold" />
-          <Stat label="Modal saya pegang" value={formatRupiah(active.filter((c) => c.role === 'mudharib').reduce((s, c) => s + Number(c.cost), 0))} tone="block" />
-          <Stat label="Estimasi hasil saya" value={formatRupiah(profitIn)} tone="pass" />
+          <Stat label="Modal yang saya tanamkan" value={formatRupiah(active.filter((c) => c.role === 'pemilik_modal').reduce((s, c) => s + Number(c.cost) - profitOf(c), 0))} tone="gold" />
+          <Stat label="Modal yang saya kelola" value={formatRupiah(active.filter((c) => c.role === 'mudharib').reduce((s, c) => s + Number(c.cost), 0))} tone="block" />
+          <Stat label="Perkiraan bagi hasil saya" value={formatRupiah(profitIn)} tone="pass" />
         </div>
       )}
 

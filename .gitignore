@@ -1,0 +1,8 @@
+node_modules/
+node_modules/.ignored/
+node_modules/.pnpm/
+dist/
+.env
+.env.*
+*.log
+.DS_Store

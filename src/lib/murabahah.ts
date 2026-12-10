@@ -28,6 +28,7 @@ export type MurabahahPayment = {
   profit: number;
   pay_date: string;
   account_id: string | null;
+  zakat_paid: boolean;
 };
 
 export function useMurabahah() {
