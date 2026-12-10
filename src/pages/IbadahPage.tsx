@@ -3,6 +3,7 @@ import { BookOpen, CalendarClock, MapPin, Moon, Plus, RotateCcw, Target, Trash2 
 import { supabase, type QuranLog } from '../lib/supabase';
 import { useSettings } from '../lib/settings';
 import { run } from '../lib/useLifeData';
+import { fetchPrayerTimes } from '../lib/prayer';
 import { formatDate, todayISO } from '../lib/format';
 import { Empty, Field, Modal, PageHeader, Section, Stat } from '../components/ui';
 
@@ -59,11 +60,11 @@ export default function IbadahPage() {
     setTimings(null);
     setPrayerError(null);
     (async () => {
-      const { data, error } = await supabase.functions.invoke('prayer-times', { body: { city: settings.city, country: settings.country, date: todayISO() } });
-      if (error || !data?.timings) setPrayerError(data?.error ?? 'Jadwal sholat gagal dimuat. Cek nama kota atau koneksi.');
+      const res = await fetchPrayerTimes(settings.city, settings.country, todayISO());
+      if ('error' in res) setPrayerError(res.error);
       else {
-        setTimings(data.timings);
-        setHijri(data.hijri ?? '');
+        setTimings(res.timings);
+        setHijri(res.hijri);
       }
     })();
   }, [settings.city, settings.country, settingsLoading]);
