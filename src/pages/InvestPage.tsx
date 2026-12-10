@@ -203,7 +203,7 @@ function TrxHistory({ data, reload }: { data: { investmentTrx: InvestmentTrx[]; 
                 {t.kind === 'beli' ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{invName(t.investment_id)}</p>
+                <p className="break-words text-sm font-medium leading-snug">{invName(t.investment_id)}</p>
                 <p className="num break-words text-xs text-muted">{formatDate(t.trx_date)} · {Number(t.units)} unit @ {formatRupiah(Number(t.price_per_unit))}{Number(t.fee) ? ` · fee ${formatRupiah(Number(t.fee))}` : ''}</p>
               </div>
               <button onClick={() => confirm('Hapus catatan ini?') && run(supabase.from('investment_trx').delete().eq('id', t.id), reload)} aria-label="Hapus" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-block-300 sm:opacity-0 sm:group-hover:opacity-100">

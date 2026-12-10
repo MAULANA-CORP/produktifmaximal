@@ -27,12 +27,10 @@ export default function BudgetTab({ data, reload }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
         <Stat label="Total budget" value={formatRupiah(totalLimit)} hint={`${data.budgets.length} kategori`} />
         <Stat label="Terpakai" value={formatRupiah(totalSpentBudgeted)} tone={totalSpentBudgeted > totalLimit ? 'block' : 'gold'} hint={totalLimit ? `${Math.round((totalSpentBudgeted / totalLimit) * 100)}% dari budget` : undefined} />
-        <div className="col-span-2 lg:col-span-1">
-          <Stat label="Aman per hari" value={formatRupiah(Math.max(0, (totalLimit - totalSpentBudgeted) / daysLeft))} tone="pass" hint={`${daysLeft} hari tersisa bulan ini`} />
-        </div>
+        <Stat label="Aman per hari" value={formatRupiah(Math.max(0, (totalLimit - totalSpentBudgeted) / daysLeft))} tone="pass" hint={`${daysLeft} hari tersisa bulan ini`} className="sm:col-span-2 lg:col-span-1" />
       </div>
 
       <Section title="Budget bulan ini" action={<button className="btn-ghost" onClick={() => setForm('new')}><Plus size={16} /> Budget</button>}>

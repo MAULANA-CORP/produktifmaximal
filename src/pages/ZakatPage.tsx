@@ -139,7 +139,7 @@ export default function ZakatPage() {
         action={<button className="btn-ghost" onClick={() => setSettingsOpen(true)}><Settings2 size={16} /> Harga emas & haul</button>}
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
         <Stat label="Harta kena zakat" value={formatRupiah(wealth)} tone="gold" />
         <Stat label={`Nisab (${nisabGrams} gr emas)`} value={formatRupiah(nisab)} hint={`${formatRupiah(Number(settings.gold_price_per_gram))} / gram`} />
         <Stat label="Zakat maal (2,5%)" value={formatRupiah(zakatMaal)} tone={reached ? 'pass' : 'ink'} hint={reached ? 'sudah capai nisab' : 'belum capai nisab'} />

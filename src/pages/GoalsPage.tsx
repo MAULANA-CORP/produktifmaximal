@@ -33,12 +33,10 @@ export default function GoalsPage() {
         subtitle="Mimpi besar dipecah jadi target yang bisa dikejar tiap bulan."
         action={<button className="btn-gold" onClick={() => setForm('new')}><Plus size={18} /> Goal baru</button>}
       />
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
         <Stat label="Goal aktif" value={`${active.length}`} tone="gold" hint={`${done.length} sudah tercapai`} />
-        <Stat label="Tabungan terkumpul" value={formatRupiah(saved)} tone="pass" hint={target ? `dari ${formatRupiah(target)}` : undefined} />
-        <div className="col-span-2 lg:col-span-1">
-          <Stat label="Progres tabungan" value={target ? `${Math.round((saved / target) * 100)}%` : '-'} />
-        </div>
+        <Stat label="Progres tabungan" value={target ? `${Math.round((saved / target) * 100)}%` : '-'} />
+        <Stat label="Tabungan terkumpul" value={formatRupiah(saved)} tone="pass" hint={target ? `dari ${formatRupiah(target)}` : undefined} className="col-span-2 lg:col-span-1" />
       </div>
 
       <Section title="Sedang dikejar">

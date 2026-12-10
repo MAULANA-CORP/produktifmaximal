@@ -80,7 +80,7 @@ export default function ReportPage() {
         action={<input type="month" className="input w-full sm:w-auto" value={month} max={todayISO().slice(0, 7)} onChange={(e) => e.target.value && setMonth(e.target.value)} aria-label="Pilih bulan" />}
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
         <Stat label="Pemasukan" value={formatRupiah(income)} tone="pass" />
         <Stat label="Pengeluaran" value={formatRupiah(expense)} tone="block" hint={prevExpense ? `Bulan lalu ${formatRupiah(prevExpense)}` : undefined} />
         <Stat label="Sisa" value={formatRupiah(net)} tone={net >= 0 ? 'gold' : 'block'} hint={income ? `Rasio tabungan ${Math.round((net / income) * 100)}%` : undefined} />
@@ -123,18 +123,18 @@ export default function ReportPage() {
           </div>
           <div className="mt-4 rounded-xl border border-line bg-subtle p-3 text-xs">
             <p className="font-medium text-gold-300">{monthName(selectedTrend.ym)}</p>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              <div className="min-w-0">
+            <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3 sm:gap-2">
+              <div className="flex min-w-0 items-center justify-between gap-2 sm:block">
                 <p className="text-muted">Masuk</p>
-                <p className="num mt-0.5 break-words text-pass-300">{formatRupiah(selectedTrend.inc)}</p>
+                <p className="num text-pass-300 sm:mt-0.5">{formatRupiah(selectedTrend.inc)}</p>
               </div>
-              <div className="min-w-0">
+              <div className="flex min-w-0 items-center justify-between gap-2 sm:block">
                 <p className="text-muted">Keluar</p>
-                <p className="num mt-0.5 break-words text-block-300">{formatRupiah(selectedTrend.exp)}</p>
+                <p className="num text-block-300 sm:mt-0.5">{formatRupiah(selectedTrend.exp)}</p>
               </div>
-              <div className="min-w-0">
+              <div className="flex min-w-0 items-center justify-between gap-2 sm:block">
                 <p className="text-muted">Selisih</p>
-                <p className={`num mt-0.5 break-words ${selectedTrend.inc - selectedTrend.exp >= 0 ? 'text-gold-300' : 'text-block-300'}`}>
+                <p className={`num sm:mt-0.5 ${selectedTrend.inc - selectedTrend.exp >= 0 ? 'text-gold-300' : 'text-block-300'}`}>
                   {formatRupiah(selectedTrend.inc - selectedTrend.exp)}
                 </p>
               </div>

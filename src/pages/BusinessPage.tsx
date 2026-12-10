@@ -83,16 +83,16 @@ export default function BusinessPage() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="break-words font-medium leading-snug">{b.name}</span>
-                        <span className="rounded-md bg-subtle px-1.5 py-0.5 text-[11px] uppercase tracking-wide text-muted">
+                        <p className="break-words text-base font-semibold leading-snug text-ink">{b.name}</p>
+                        <span className="shrink-0 rounded-md bg-subtle px-2 py-0.5 text-[11px] uppercase tracking-wide text-muted">
                           {bisnisKindLabel[b.kind]}{b.status === 'selesai' ? ' · selesai' : ''}
                         </span>
                       </div>
-                      <p className="num mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-muted">
-                        <span>Modal {formatRupiah(net)}</span>
-                        <span>· Bagi hasil {formatRupiah(hasil)}</span>
-                        {last && <span>· terakhir {formatDate(last)}</span>}
-                      </p>
+                      <div className="num mt-1.5 flex flex-col gap-0.5 text-xs text-muted sm:flex-row sm:flex-wrap sm:gap-x-3">
+                        <span>Modal <span className="text-ink">{formatRupiah(net)}</span></span>
+                        <span>Bagi hasil <span className="text-pass-300">{formatRupiah(hasil)}</span></span>
+                        {last && <span>Terakhir {formatDate(last)}</span>}
+                      </div>
                     </div>
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-2">

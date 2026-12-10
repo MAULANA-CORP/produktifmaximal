@@ -122,14 +122,14 @@ export default function CalendarPage() {
               <p className="font-semibold">{monthName}</p>
               <button onClick={() => move(1)} aria-label="Bulan berikutnya" className="flex h-11 w-11 items-center justify-center rounded-xl text-muted hover:bg-subtle hover:text-ink">&#8250;</button>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:contents">
-              <div className="card p-4">
-                <p className="text-xs uppercase tracking-wider text-muted">Uang keluar bulan ini</p>
-                <p className="num mt-1 break-words text-sm text-block-300 sm:text-lg">{formatRupiah(totalDue)}</p>
+            <div className="grid grid-cols-1 gap-2.5 sm:contents">
+              <div className="card p-3.5 sm:p-4">
+                <p className="text-[11px] uppercase tracking-wider text-muted sm:text-xs">Uang keluar bulan ini</p>
+                <p className="num mt-1 break-words text-base text-block-300 sm:text-lg">{formatRupiah(totalDue)}</p>
               </div>
-              <div className="card p-4">
-                <p className="text-xs uppercase tracking-wider text-muted">Uang masuk terjadwal</p>
-                <p className="num mt-1 break-words text-sm text-pass-300 sm:text-lg">{formatRupiah(totalIn)}</p>
+              <div className="card p-3.5 sm:p-4">
+                <p className="text-[11px] uppercase tracking-wider text-muted sm:text-xs">Uang masuk terjadwal</p>
+                <p className="num mt-1 break-words text-base text-pass-300 sm:text-lg">{formatRupiah(totalIn)}</p>
               </div>
             </div>
           </div>

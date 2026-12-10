@@ -27,7 +27,7 @@ export default function WalletTab({ data, reload }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
         <Stat label="Total saldo" value={formatRupiah(total)} hint={`${active.length} dompet aktif`} tone="gold" />
         <Stat label="Masuk bulan ini" value={formatRupiah(income)} tone="pass" />
         <Stat label="Keluar bulan ini" value={formatRupiah(expense)} tone="block" />
@@ -68,8 +68,8 @@ export default function WalletTab({ data, reload }: Props) {
               return (
                 <li key={a.id} className="rounded-2xl border border-line bg-subtle p-4 transition-colors hover:border-gold-300/50">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold">{a.name}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words font-semibold leading-snug">{a.name}</p>
                       <p className="text-xs text-muted">{kindLabel[a.kind]}</p>
                     </div>
                     <div className="flex shrink-0">

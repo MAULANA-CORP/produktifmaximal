@@ -112,12 +112,19 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   );
 }
 
-export function Stat({ label, value, hint, tone = 'ink' }: { label: string; value: string; hint?: string; tone?: 'ink' | 'gold' | 'pass' | 'block' }) {
+export function Stat({ label, value, hint, tone = 'ink', className = '' }: { label: string; value: string; hint?: string; tone?: 'ink' | 'gold' | 'pass' | 'block'; className?: string }) {
   const color = { ink: 'text-ink', gold: 'text-gold-300', pass: 'text-pass-300', block: 'text-block-300' }[tone];
+  const len = value.length;
+  const valSize =
+    len >= 16
+      ? 'text-sm sm:text-base lg:text-lg'
+      : len >= 12
+        ? 'text-base sm:text-lg lg:text-xl'
+        : 'text-lg sm:text-xl lg:text-2xl';
   return (
-    <div className="card min-w-0 p-3.5 sm:p-5">
+    <div className={`card min-w-0 p-3.5 sm:p-5 ${className}`}>
       <p className="text-[11px] font-medium uppercase tracking-wider text-muted sm:text-xs">{label}</p>
-      <p className={`num mt-1.5 break-words text-base font-medium leading-snug sm:mt-2 sm:text-xl lg:text-2xl ${color}`}>{value}</p>
+      <p className={`num mt-1.5 break-words font-medium leading-snug sm:mt-2 ${valSize} ${color}`}>{value}</p>
       {hint && <p className="mt-1 break-words text-[11px] leading-snug text-muted sm:text-xs">{hint}</p>}
     </div>
   );

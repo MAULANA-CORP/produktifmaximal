@@ -18,7 +18,7 @@ export default function DebtsTab({ data, reload }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
         <Stat label="Utang" value={formatRupiah(totalUtang)} tone="block" hint="yang harus saya bayar" />
         <Stat label="Piutang" value={formatRupiah(totalPiutang)} tone="pass" hint="yang harus saya tagih" />
       </div>

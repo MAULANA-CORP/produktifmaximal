@@ -73,11 +73,11 @@ export default function TodayPage() {
         </div>
       )}
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         <Stat label="Tugas hari ini" value={`${doneCount}/${todayTasks.length}`} hint="selesai" tone="gold" />
         <Stat label="Habit" value={`${habitsDone}/${data.habits.length}`} hint="tercentang hari ini" tone="pass" />
-        <Stat label="Total saldo" value={formatRupiah(totalBalance)} hint={`${wallets.length} dompet`} />
-        <Stat label="Keluar bulan ini" value={formatRupiah(monthOut)} hint={`Hari ini ${formatRupiah(todayOut)}`} tone="block" />
+        <Stat label="Total saldo" value={formatRupiah(totalBalance)} hint={`${wallets.length} dompet`} className="col-span-2 sm:col-span-1" />
+        <Stat label="Keluar bulan ini" value={formatRupiah(monthOut)} hint={`Hari ini ${formatRupiah(todayOut)}`} tone="block" className="col-span-2 sm:col-span-1" />
       </div>
 
       {overBudget.length > 0 && (
@@ -153,8 +153,8 @@ export default function TodayPage() {
                 {wallets.map((a) => {
                   const bal = accountBalance(a.opening_balance, data.transactions, a.id);
                   return (
-                    <li key={a.id} className="flex items-center justify-between gap-3">
-                      <span className="min-w-0 flex-1 truncate text-sm">{a.name}</span>
+                    <li key={a.id} className="flex items-start justify-between gap-3">
+                      <span className="min-w-0 flex-1 break-words text-sm leading-snug">{a.name}</span>
                       <span className={`num shrink-0 text-sm ${bal < 0 ? 'text-block-300' : ''}`}>{formatRupiah(bal)}</span>
                     </li>
                   );
