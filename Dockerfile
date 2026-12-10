@@ -6,7 +6,7 @@ RUN npm ci
 COPY . .
 
 # Env publik (anon key memang publik: ikut terkirim di bundle browser).
-ARG VITE_SUPABASE_URL=https://hidupterpadu.maulanacorp.my.id
+ARG VITE_SUPABASE_URL=https://rizky.maulanacorp.biz.id
 ARG VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InByb2R1a3RpZm1heGltYWwiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTc5Njg4NjA2OCwiZXhwIjoyMTEyMjQ2MDY4fQ.3wt_zkLkGVw4JwA41jA8t7PYUtGoRj0ymPjKXdv3__c
 ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL
 ENV VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
