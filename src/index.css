@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    line-height: 1.5;
+  }
+  h1, h2, h3 {
+    @apply font-display;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid #D7AF7C;
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+  .input {
+    @apply min-h-[44px] w-full rounded-xl border border-[#686868] bg-subtle px-4 text-base text-ink placeholder:text-[#A3A3A3] transition-colors focus:border-gold-300 focus:outline-none;
+  }
+  .btn-gold {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gold-300 px-4 font-semibold text-[#0B0B0B] transition-colors hover:bg-gold-200 disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-line px-4 font-medium text-ink transition-colors hover:border-gold-300 hover:text-gold-300;
+  }
+  .num {
+    @apply font-mono;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
