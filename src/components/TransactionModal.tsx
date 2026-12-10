@@ -86,7 +86,7 @@ export default function TransactionModal({ open, onClose, accounts: allAccounts,
           <Field label="Jumlah">
             <MoneyInput value={amount} onChange={setAmount} autoFocus />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Dompet">
               <select className="input" value={selectedAccount} onChange={(e) => setAccountId(e.target.value)}>
                 {accounts.map((a) => (
@@ -102,7 +102,7 @@ export default function TransactionModal({ open, onClose, accounts: allAccounts,
               </select>
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Catatan">
               <input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Opsional" />
             </Field>

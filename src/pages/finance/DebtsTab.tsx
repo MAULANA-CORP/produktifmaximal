@@ -26,27 +26,33 @@ export default function DebtsTab({ data, reload }: Props) {
         {data.debts.length ? (
           <ul className="divide-y divide-line">
             {data.debts.map((d) => (
-              <li key={d.id} className={`group flex items-center gap-3 py-3 ${d.settled ? 'opacity-50' : ''}`}>
-                <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs ${d.direction === 'utang' ? 'bg-block-900 text-block-300' : 'bg-pass-900 text-pass-300'}`}>
-                  {d.direction === 'utang' ? 'Utang' : 'Piutang'}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className={`truncate font-medium ${d.settled ? 'line-through' : ''}`}>{d.person}</p>
-                  <p className={`num truncate text-xs ${!d.settled && d.due_date && d.due_date < today ? 'text-block-300' : 'text-muted'}`}>
+              <li key={d.id} className={`group py-3 ${d.settled ? 'opacity-50' : ''}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs ${d.direction === 'utang' ? 'bg-block-900 text-block-300' : 'bg-pass-900 text-pass-300'}`}>
+                      {d.direction === 'utang' ? 'Utang' : 'Piutang'}
+                    </span>
+                    <p className={`min-w-0 flex-1 break-words font-medium leading-snug ${d.settled ? 'line-through' : ''}`}>{d.person}</p>
+                  </div>
+                  <span className="num shrink-0 text-sm font-medium sm:text-base">{formatRupiah(Number(d.amount))}</span>
+                </div>
+                <div className="mt-1.5 flex items-center justify-between gap-2">
+                  <p className={`num min-w-0 flex-1 break-words text-xs ${!d.settled && d.due_date && d.due_date < today ? 'text-block-300' : 'text-muted'}`}>
                     {d.due_date ? `Jatuh tempo ${formatDate(d.due_date)}` : 'Tanpa tanggal'}{d.note ? ` · ${d.note}` : ''}
                   </p>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      onClick={() => (d.settled ? run(supabase.from('debts').update({ settled: false }).eq('id', d.id), reload) : setSettling(d))}
+                      aria-label={d.settled ? 'Tandai belum lunas' : 'Tandai lunas'}
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors ${d.settled ? 'border-pass-300 text-pass-300' : 'border-line text-muted hover:border-pass-300 hover:text-pass-300'}`}
+                    >
+                      <Check size={16} />
+                    </button>
+                    <button onClick={() => setForm(d)} aria-label="Edit" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-gold-300 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+                      <Pencil size={15} />
+                    </button>
+                  </div>
                 </div>
-                <span className="num shrink-0">{formatRupiah(Number(d.amount))}</span>
-                <button
-                  onClick={() => (d.settled ? run(supabase.from('debts').update({ settled: false }).eq('id', d.id), reload) : setSettling(d))}
-                  aria-label={d.settled ? 'Tandai belum lunas' : 'Tandai lunas'}
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors ${d.settled ? 'border-pass-300 text-pass-300' : 'border-line text-muted hover:border-pass-300 hover:text-pass-300'}`}
-                >
-                  <Check size={16} />
-                </button>
-                <button onClick={() => setForm(d)} aria-label="Edit" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-gold-300 sm:opacity-0 sm:group-hover:opacity-100">
-                  <Pencil size={15} />
-                </button>
               </li>
             ))}
           </ul>
@@ -94,7 +100,7 @@ function DebtForm({ debt, reload, onClose }: { debt: Debt | null; reload: () => 
         <p className="-mt-2 text-xs text-muted">{direction === 'utang' ? 'Saya pinjam uang dari orang lain.' : 'Orang lain pinjam uang dari saya.'}</p>
         <Field label="Nama orang"><input className="input" autoFocus value={person} onChange={(e) => setPerson(e.target.value)} /></Field>
         <Field label="Jumlah"><MoneyInput value={amount} onChange={setAmount} /></Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Jatuh tempo"><input className="input" type="date" value={due} onChange={(e) => setDue(e.target.value)} /></Field>
           <Field label="Catatan"><input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Opsional" /></Field>
         </div>

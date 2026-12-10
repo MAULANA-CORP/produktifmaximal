@@ -36,7 +36,9 @@ export default function GoalsPage() {
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Stat label="Goal aktif" value={`${active.length}`} tone="gold" hint={`${done.length} sudah tercapai`} />
         <Stat label="Tabungan terkumpul" value={formatRupiah(saved)} tone="pass" hint={target ? `dari ${formatRupiah(target)}` : undefined} />
-        <Stat label="Progres tabungan" value={target ? `${Math.round((saved / target) * 100)}%` : '-'} />
+        <div className="col-span-2 lg:col-span-1">
+          <Stat label="Progres tabungan" value={target ? `${Math.round((saved / target) * 100)}%` : '-'} />
+        </div>
       </div>
 
       <Section title="Sedang dikejar">
@@ -99,8 +101,8 @@ export default function GoalsPage() {
             {done.map((g) => (
               <li key={g.id} className="flex items-center gap-3 py-3">
                 <Check size={16} className="shrink-0 text-pass-300" />
-                <span className="min-w-0 flex-1 truncate">{g.title}</span>
-                <button className="text-xs text-muted hover:text-gold-300" onClick={() => run(supabase.from('goals').update({ done: false }).eq('id', g.id), reload)}>Aktifkan lagi</button>
+                <span className="min-w-0 flex-1 break-words leading-snug">{g.title}</span>
+                <button className="min-h-[44px] shrink-0 px-2 text-xs text-muted hover:text-gold-300" onClick={() => run(supabase.from('goals').update({ done: false }).eq('id', g.id), reload)}>Aktifkan lagi</button>
               </li>
             ))}
           </ul>
@@ -153,12 +155,12 @@ function GoalForm({ goal, reload, onClose }: { goal: Goal | null; reload: () => 
         </div>
         <Field label="Nama goal"><input className="input" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === 'tabungan' ? 'Dana darurat, DP rumah, umroh...' : 'Khatam Quran, lari 10K, sertifikasi...'} /></Field>
         {kind === 'tabungan' && (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Target"><MoneyInput value={targetAmount} onChange={setTargetAmount} /></Field>
             <Field label="Sudah terkumpul"><MoneyInput value={savedAmount} onChange={setSavedAmount} /></Field>
           </div>
         )}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Tenggat"><input className="input" type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} /></Field>
           <Field label="Catatan"><input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Opsional" /></Field>
         </div>

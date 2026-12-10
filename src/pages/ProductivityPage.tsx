@@ -98,7 +98,7 @@ function HabitsTab({ data, reload }: TabProps) {
         {missing.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
             {missing.map((s) => (
-              <button key={s} onClick={() => run(supabase.from('habits').insert({ name: s }), reload)} className="min-h-[36px] rounded-full border border-line px-3 text-xs text-muted transition-colors hover:border-gold-300 hover:text-gold-300">
+              <button key={s} onClick={() => run(supabase.from('habits').insert({ name: s }), reload)} className="min-h-[40px] rounded-full border border-line px-3 py-1.5 text-left text-xs text-muted transition-colors hover:border-gold-300 hover:text-gold-300">
                 + {s}
               </button>
             ))}
@@ -110,57 +110,99 @@ function HabitsTab({ data, reload }: TabProps) {
         {data.habits.length === 0 ? (
           <Empty>Mulai dari satu habit kecil. Konsisten lebih penting dari banyak.</Empty>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-sm">
-              <thead>
-                <tr className="text-xs text-muted">
-                  <th className="pb-3 text-left font-medium">Habit</th>
-                  {days.map((d) => (
-                    <th key={d} className="num pb-3 font-medium">
-                      {new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'short' })}
-                    </th>
-                  ))}
-                  <th className="pb-3 font-medium">Streak</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {data.habits.map((h) => (
-                  <tr key={h.id} className="border-t border-line">
-                    <td className="max-w-[200px] truncate py-2 pr-3">{h.name}</td>
+          <>
+            <div className="space-y-3 sm:hidden">
+              {data.habits.map((h) => (
+                <div key={h.id} className="rounded-xl border border-line bg-subtle p-3.5">
+                  <div className="flex items-center gap-2">
+                    <p className="min-w-0 flex-1 break-words font-medium leading-snug">{h.name}</p>
+                    <span className="num inline-flex shrink-0 items-center gap-1 text-xs text-gold-300">
+                      <Flame size={14} />{habitStreak(h.id, data.habitLogs)}
+                    </span>
+                    <button
+                      onClick={() => confirm(`Hapus habit "${h.name}"?`) && run(supabase.from('habits').delete().eq('id', h.id), reload)}
+                      aria-label="Hapus habit"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-block-300"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                  <div className="mt-3 grid grid-cols-7 gap-1">
                     {days.map((d) => {
                       const done = data.habitLogs.some((l) => l.habit_id === h.id && l.log_date === d);
+                      const label = new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'short' });
                       return (
-                        <td key={d} className="py-2 text-center">
+                        <div key={d} className="flex flex-col items-center gap-1">
+                          <span className="num text-[10px] text-muted">{label}</span>
                           <button
                             onClick={() => toggleHabit(h, d, data.habitLogs, reload)}
                             aria-label={`${h.name} ${d}`}
-                            className={`mx-auto flex h-10 w-10 items-center justify-center rounded-lg border transition-colors ${
-                              done ? 'border-pass-300 bg-pass-900 text-pass-300' : 'border-line text-transparent hover:border-gold-300'
+                            className={`flex h-9 w-full items-center justify-center rounded-lg border transition-colors ${
+                              done ? 'border-pass-300 bg-pass-900 text-pass-300' : 'border-line bg-surface text-transparent hover:border-gold-300'
                             }`}
                           >
                             <Check size={16} />
                           </button>
-                        </td>
+                        </div>
                       );
                     })}
-                    <td className="num py-2 text-center text-gold-300">
-                      <span className="inline-flex items-center gap-1"><Flame size={14} />{habitStreak(h.id, data.habitLogs)}</span>
-                    </td>
-                    <td className="py-2 text-right">
-                      <button
-                        onClick={() => confirm(`Hapus habit "${h.name}"?`) && run(supabase.from('habits').delete().eq('id', h.id), reload)}
-                        aria-label="Hapus habit"
-                        className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:text-block-300"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </td>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden overflow-x-auto sm:block">
+              <table className="w-full min-w-[560px] text-sm">
+                <thead>
+                  <tr className="text-xs text-muted">
+                    <th className="sticky left-0 bg-surface pb-3 pr-3 text-left font-medium">Habit</th>
+                    {days.map((d) => (
+                      <th key={d} className="num pb-3 font-medium">
+                        {new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'short' })}
+                      </th>
+                    ))}
+                    <th className="pb-3 font-medium">Streak</th>
+                    <th />
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {data.habits.map((h) => (
+                    <tr key={h.id} className="border-t border-line">
+                      <td className="sticky left-0 max-w-[200px] truncate bg-surface py-2 pr-3">{h.name}</td>
+                      {days.map((d) => {
+                        const done = data.habitLogs.some((l) => l.habit_id === h.id && l.log_date === d);
+                        return (
+                          <td key={d} className="py-2 text-center">
+                            <button
+                              onClick={() => toggleHabit(h, d, data.habitLogs, reload)}
+                              aria-label={`${h.name} ${d}`}
+                              className={`mx-auto flex h-10 w-10 items-center justify-center rounded-lg border transition-colors ${
+                                done ? 'border-pass-300 bg-pass-900 text-pass-300' : 'border-line text-transparent hover:border-gold-300'
+                              }`}
+                            >
+                              <Check size={16} />
+                            </button>
+                          </td>
+                        );
+                      })}
+                      <td className="num py-2 text-center text-gold-300">
+                        <span className="inline-flex items-center gap-1"><Flame size={14} />{habitStreak(h.id, data.habitLogs)}</span>
+                      </td>
+                      <td className="py-2 text-right">
+                        <button
+                          onClick={() => confirm(`Hapus habit "${h.name}"?`) && run(supabase.from('habits').delete().eq('id', h.id), reload)}
+                          aria-label="Hapus habit"
+                          className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:text-block-300"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </Section>
     </div>

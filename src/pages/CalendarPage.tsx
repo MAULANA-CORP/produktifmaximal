@@ -117,18 +117,20 @@ export default function CalendarPage() {
       ) : (
         <>
           <div className="mb-4 grid gap-3 sm:grid-cols-3">
-            <div className="card flex items-center justify-between p-4">
+            <div className="card flex items-center justify-between p-4 sm:col-span-1">
               <button onClick={() => move(-1)} aria-label="Bulan sebelumnya" className="flex h-11 w-11 items-center justify-center rounded-xl text-muted hover:bg-subtle hover:text-ink">&#8249;</button>
               <p className="font-semibold">{monthName}</p>
               <button onClick={() => move(1)} aria-label="Bulan berikutnya" className="flex h-11 w-11 items-center justify-center rounded-xl text-muted hover:bg-subtle hover:text-ink">&#8250;</button>
             </div>
-            <div className="card p-4">
-              <p className="text-xs uppercase tracking-wider text-muted">Uang keluar bulan ini</p>
-              <p className="num mt-1 text-lg text-block-300">{formatRupiah(totalDue)}</p>
-            </div>
-            <div className="card p-4">
-              <p className="text-xs uppercase tracking-wider text-muted">Uang masuk terjadwal</p>
-              <p className="num mt-1 text-lg text-pass-300">{formatRupiah(totalIn)}</p>
+            <div className="grid grid-cols-2 gap-3 sm:contents">
+              <div className="card p-4">
+                <p className="text-xs uppercase tracking-wider text-muted">Uang keluar bulan ini</p>
+                <p className="num mt-1 break-words text-sm text-block-300 sm:text-lg">{formatRupiah(totalDue)}</p>
+              </div>
+              <div className="card p-4">
+                <p className="text-xs uppercase tracking-wider text-muted">Uang masuk terjadwal</p>
+                <p className="num mt-1 break-words text-sm text-pass-300 sm:text-lg">{formatRupiah(totalIn)}</p>
+              </div>
             </div>
           </div>
 
@@ -138,7 +140,7 @@ export default function CalendarPage() {
             onChange={setFilter}
           />
 
-          <div className="card p-4 sm:p-5">
+          <div className="card p-2.5 sm:p-5">
             <div className="mb-2 grid grid-cols-7 text-center text-xs font-medium text-muted">
               {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((d) => <div key={d} className="py-1">{d}</div>)}
             </div>
@@ -150,8 +152,9 @@ export default function CalendarPage() {
                 return (
                   <button
                     key={iso}
+                    disabled={!dayItems.length}
                     onClick={() => dayItems.length && setPicked(iso)}
-                    className={`flex min-h-[52px] flex-col items-center rounded-xl border p-1 text-left transition-colors sm:min-h-[64px] ${
+                    className={`flex min-h-[48px] flex-col items-center rounded-xl border p-1 text-left transition-colors disabled:cursor-default sm:min-h-[64px] ${
                       picked === iso ? 'border-gold-300 bg-gold-300/10' : dayItems.length ? 'border-line bg-subtle hover:border-gold-300/50' : 'border-transparent'
                     }`}
                   >
@@ -169,7 +172,7 @@ export default function CalendarPage() {
             <div className="mt-4">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="font-semibold">{formatDate(picked)}</h2>
-                <button onClick={() => setPicked(null)} className="text-sm text-muted hover:text-ink">Tutup</button>
+                <button onClick={() => setPicked(null)} className="min-h-[44px] px-3 text-sm text-muted hover:text-ink">Tutup</button>
               </div>
               {pickedItems.length === 0 ? (
                 <Empty>Tidak ada agenda di tanggal ini.</Empty>
@@ -179,7 +182,7 @@ export default function CalendarPage() {
                     <li key={k} className="card flex items-center gap-3 p-4">
                       <span className={`h-2 w-2 shrink-0 rounded-full ${dot[i.kind]}`} />
                       <div className="min-w-0 flex-1">
-                        <p className={`truncate text-sm font-medium ${i.done ? 'text-muted line-through' : ''}`}>{i.label}</p>
+                        <p className={`break-words text-sm font-medium leading-snug line-clamp-2 ${i.done ? 'text-muted line-through' : ''}`}>{i.label}</p>
                         <p className="text-xs text-muted">{kindLabel[i.kind]}</p>
                       </div>
                       {i.amount != null && <span className={`num shrink-0 text-sm ${i.kind === 'tagihan' || i.kind === 'utang' ? 'text-block-300' : 'text-pass-300'}`}>{i.kind === 'tagihan' || i.kind === 'utang' ? '-' : '+'}{formatRupiah(i.amount)}</span>}

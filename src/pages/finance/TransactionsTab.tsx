@@ -35,7 +35,7 @@ export default function TransactionsTab({ data, reload }: Props) {
 
   return (
     <Section title="Riwayat transaksi">
-      <div className="mb-4 grid gap-2 sm:grid-cols-[auto_auto_1fr]">
+      <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-[auto_auto_1fr]">
         <input type="month" className="input" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Bulan" />
         <select className="input" value={filter} onChange={(e) => setFilter(e.target.value as Filter)} aria-label="Jenis">
           <option value="semua">Semua jenis</option>
@@ -57,30 +57,32 @@ export default function TransactionsTab({ data, reload }: Props) {
       {list.length ? (
         <ul className="divide-y divide-line">
           {list.map((t) => (
-            <li key={t.id} className="group flex items-center gap-3 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{t.note || t.category}</p>
-                <p className="num truncate text-xs text-muted">{formatDate(t.trx_date)} · {t.category} · {accountName(t.account_id)}</p>
-              </div>
-              <span className={`num shrink-0 ${isTransfer(t) ? 'text-gold-300' : t.kind === 'masuk' ? 'text-pass-300' : 'text-block-300'}`}>
+            <li key={t.id} className="group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 py-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center sm:gap-y-0.5">
+              <p className="col-start-1 row-start-1 min-w-0 break-words font-medium leading-snug line-clamp-2 sm:line-clamp-none sm:truncate">
+                {t.note || t.category}
+              </p>
+              <span className={`num col-start-2 row-start-1 shrink-0 justify-self-end text-sm font-medium sm:col-start-2 sm:row-start-1 sm:row-span-2 sm:self-center sm:text-base ${isTransfer(t) ? 'text-gold-300' : t.kind === 'masuk' ? 'text-pass-300' : 'text-block-300'}`}>
                 {t.kind === 'masuk' ? '+' : '-'}{formatRupiah(Number(t.amount))}
               </span>
-              <div className="flex shrink-0 items-center">
+              <p className="num col-start-1 row-start-2 min-w-0 self-center break-words text-xs text-muted sm:truncate">
+                {formatDate(t.trx_date)} · {t.category} · {accountName(t.account_id)}
+              </p>
+              <div className="col-start-2 row-start-2 flex shrink-0 items-center justify-self-end gap-0.5 sm:col-start-3 sm:row-start-1 sm:row-span-2 sm:self-center">
                 {t.receipt_path && (
                   <button onClick={() => openReceipt(t.receipt_path!)} aria-label="Lihat bukti" className="flex h-10 w-10 items-center justify-center rounded-lg text-gold-300 hover:bg-subtle">
                     <Paperclip size={15} />
                   </button>
                 )}
-              </div>
-              <div className="flex shrink-0 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
-                {!isTransfer(t) && (
-                  <button onClick={() => setEditing(t)} aria-label="Edit transaksi" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:text-gold-300">
-                    <Pencil size={15} />
+                <div className="flex shrink-0 items-center gap-0.5 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+                  {!isTransfer(t) && (
+                    <button onClick={() => setEditing(t)} aria-label="Edit transaksi" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:text-gold-300">
+                      <Pencil size={15} />
+                    </button>
+                  )}
+                  <button onClick={() => remove(t)} aria-label="Hapus transaksi" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:text-block-300">
+                    <Trash2 size={15} />
                   </button>
-                )}
-                <button onClick={() => remove(t)} aria-label="Hapus transaksi" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:text-block-300">
-                  <Trash2 size={15} />
-                </button>
+                </div>
               </div>
             </li>
           ))}

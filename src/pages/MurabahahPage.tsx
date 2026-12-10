@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase';
 import { run } from '../lib/useLifeData';
 import { useMurabahah, type MurabahahContract, type MurabahahKind, type MurabahahRole } from '../lib/murabahah';
 import { formatDate, formatRupiah, parseAmount, todayISO } from '../lib/format';
-import { Empty, Field, MoneyInput, PageHeader, Section, Stat, Tabs } from '../components/ui';
+import { Empty, Field, Modal, MoneyInput, PageHeader, Stat, Tabs } from '../components/ui';
 
 type LifeAccount = { id: string; name: string; archived: boolean };
 
@@ -67,11 +67,11 @@ function ContractForm({ onClose, kind, editing, reload }: {
   }
 
   return (
-    <Section title={editing ? 'Edit akad' : kind === 'murabahah' ? 'Akad murabahah baru' : 'Akad mudharabah baru'} className="max-w-2xl">
+    <Modal title={editing ? 'Edit akad' : kind === 'murabahah' ? 'Akad murabahah baru' : 'Akad mudharabah baru'} open onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-2 rounded-xl bg-subtle p-1">
+        <div className="grid grid-cols-1 gap-2 rounded-xl bg-subtle p-1 sm:grid-cols-2">
           {roles.map((r) => (
-            <button type="button" key={r} onClick={() => setRole(r)} className={`min-h-[44px] rounded-lg px-2 text-xs font-medium transition-colors sm:text-sm ${role === r ? 'bg-gold-300 text-[#0B0B0B]' : 'text-muted'}`}>
+            <button type="button" key={r} onClick={() => setRole(r)} className={`min-h-[44px] rounded-lg px-3 text-xs font-medium transition-colors sm:text-sm ${role === r ? 'bg-gold-300 text-[#0B0B0B]' : 'text-muted'}`}>
               {roleLabel[r]}
             </button>
           ))}
@@ -104,7 +104,7 @@ function ContractForm({ onClose, kind, editing, reload }: {
             ? <>Total tagihan: <span className="num font-semibold text-gold-300">{formatRupiah(totalN)}</span>{parseAmount(installments) > 0 && <> · per angsuran kira-kira <span className="num font-semibold text-gold-300">{formatRupiah(Math.ceil(totalN / (Number(installments) || 1)))}</span></>}</>
             : <>Modal <span className="num font-semibold text-gold-300">{formatRupiah(costN)}</span>, keuntungan dibagi {100 - (Number(ratio) || 0)} : {Number(ratio) || 0}.</>}
         </p>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {kind === 'murabahah' && (
             <Field label="Jumlah angsuran">
               <input className="input num" inputMode="numeric" value={installments} onChange={(e) => setInstallments(e.target.value)} placeholder="12" />
@@ -122,7 +122,7 @@ function ContractForm({ onClose, kind, editing, reload }: {
           <button type="button" className="btn-ghost" onClick={onClose}>Batal</button>
         </div>
       </form>
-    </Section>
+    </Modal>
   );
 }
 
@@ -174,7 +174,7 @@ function PayModal({ contract, accounts, onClose, reload, nextNo }: {
   }
 
   return (
-    <Section title={contract.kind === 'mudharabah' ? 'Catat bagi hasil' : `Catat angsuran ke-${nextNo}`} className="max-w-md">
+    <Modal title={contract.kind === 'mudharabah' ? 'Catat bagi hasil' : `Catat angsuran ke-${nextNo}`} open onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <Field label={contract.kind === 'mudharabah' ? 'Jumlah setoran' : 'Jumlah angsuran'}>
           <MoneyInput value={amount} onChange={setAmount} autoFocus />
@@ -184,7 +184,7 @@ function PayModal({ contract, accounts, onClose, reload, nextNo }: {
             <MoneyInput value={profit} onChange={setProfit} placeholder="0" />
           </Field>
         )}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Tanggal">
             <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
@@ -202,7 +202,7 @@ function PayModal({ contract, accounts, onClose, reload, nextNo }: {
           <button type="button" className="btn-ghost" onClick={onClose}>Batal</button>
         </div>
       </form>
-    </Section>
+    </Modal>
   );
 }
 
@@ -279,23 +279,23 @@ export default function MurabahahPage() {
               <div key={c.id} className={`card p-5 ${c.status === 'selesai' ? 'opacity-60' : ''}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold">{c.item || (c.kind === 'mudharabah' ? 'Usaha' : 'Barang')}</p>
-                    <p className="truncate text-xs text-muted">{c.counterparty} · {roleLabel[c.role]}</p>
+                    <p className="break-words font-semibold leading-snug">{c.item || (c.kind === 'mudharabah' ? 'Usaha' : 'Barang')}</p>
+                    <p className="mt-0.5 break-words text-xs leading-snug text-muted">{c.counterparty} · {roleLabel[c.role]}</p>
                   </div>
                   <span className={`shrink-0 rounded-full px-3 py-1 text-xs ${c.status === 'aktif' ? 'bg-pass-900 text-pass-300' : 'bg-subtle text-muted'}`}>
                     {c.status === 'aktif' ? 'Aktif' : 'Selesai'}
                   </span>
                 </div>
-                <div className="mt-4 grid grid-cols-3 gap-2 text-sm">
-                  <div>
+                <div className="mt-4 grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
+                  <div className="flex items-baseline justify-between gap-2 sm:block">
                     <p className="text-xs text-muted">{c.kind === 'mudharabah' ? 'Modal' : 'Harga pokok'}</p>
                     <p className="num">{formatRupiah(Number(c.cost))}</p>
                   </div>
-                  <div>
+                  <div className="flex items-baseline justify-between gap-2 sm:block">
                     <p className="text-xs text-muted">{c.kind === 'mudharabah' ? 'Rasio saya' : 'Margin'}</p>
                     <p className="num">{c.kind === 'mudharabah' ? `${Number(c.ratio_percent)}%` : formatRupiah(Number(c.margin))}</p>
                   </div>
-                  <div>
+                  <div className="flex items-baseline justify-between gap-2 sm:block">
                     <p className="text-xs text-muted">{c.kind === 'mudharabah' ? 'Untung saya' : 'Total tagihan'}</p>
                     <p className="num text-gold-300">{c.kind === 'mudharabah' ? formatRupiah(profit) : formatRupiah(Number(c.total))}</p>
                   </div>
@@ -316,7 +316,7 @@ export default function MurabahahPage() {
                 )}
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   {c.status === 'aktif' && (
-                    <button className="btn-gold inline-flex items-center gap-2 !px-4 !py-2 text-xs" onClick={() => setPaying(c)}>
+                    <button className="btn-gold inline-flex !min-h-[40px] items-center gap-2 !px-4 !py-2 text-xs" onClick={() => setPaying(c)}>
                       {c.kind === 'mudharabah' ? 'Catat bagi hasil' : 'Catat angsuran'}
                     </button>
                   )}

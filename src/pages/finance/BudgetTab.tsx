@@ -30,7 +30,9 @@ export default function BudgetTab({ data, reload }: Props) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Stat label="Total budget" value={formatRupiah(totalLimit)} hint={`${data.budgets.length} kategori`} />
         <Stat label="Terpakai" value={formatRupiah(totalSpentBudgeted)} tone={totalSpentBudgeted > totalLimit ? 'block' : 'gold'} hint={totalLimit ? `${Math.round((totalSpentBudgeted / totalLimit) * 100)}% dari budget` : undefined} />
-        <Stat label="Aman per hari" value={formatRupiah(Math.max(0, (totalLimit - totalSpentBudgeted) / daysLeft))} tone="pass" hint={`${daysLeft} hari tersisa bulan ini`} />
+        <div className="col-span-2 lg:col-span-1">
+          <Stat label="Aman per hari" value={formatRupiah(Math.max(0, (totalLimit - totalSpentBudgeted) / daysLeft))} tone="pass" hint={`${daysLeft} hari tersisa bulan ini`} />
+        </div>
       </div>
 
       <Section title="Budget bulan ini" action={<button className="btn-ghost" onClick={() => setForm('new')}><Plus size={16} /> Budget</button>}>
@@ -46,14 +48,15 @@ export default function BudgetTab({ data, reload }: Props) {
               const text = { block: 'text-block-300', warn: 'text-warn-300', pass: 'text-muted' }[tone];
               return (
                 <li key={b.id} className="group">
-                  <div className="mb-2 flex items-center justify-between gap-3">
-                    <span className="font-medium">{b.category}</span>
-                    <div className="flex items-center gap-1">
-                      <span className="num text-sm text-muted">{formatRupiah(used)} / {formatRupiah(limit)}</span>
-                      <button onClick={() => setForm(b)} aria-label={`Edit budget ${b.category}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:text-gold-300">
-                        <Pencil size={15} />
-                      </button>
-                    </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 break-words font-medium">{b.category}</span>
+                    <button onClick={() => setForm(b)} aria-label={`Edit budget ${b.category}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-gold-300">
+                      <Pencil size={15} />
+                    </button>
+                  </div>
+                  <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 text-xs sm:text-sm">
+                    <span className="num text-ink">{formatRupiah(used)}</span>
+                    <span className="num text-muted">dari {formatRupiah(limit)}</span>
                   </div>
                   <div className="relative h-2.5 overflow-hidden rounded-full bg-subtle">
                     <div className={`h-full rounded-full transition-all duration-500 ${bar}`} style={{ width: `${pct}%` }} />
@@ -75,9 +78,9 @@ export default function BudgetTab({ data, reload }: Props) {
         <Section title="Pengeluaran tanpa budget">
           <ul className="space-y-2">
             {unbudgeted.map(([c, amt]) => (
-              <li key={c} className="flex justify-between text-sm">
-                <span>{c}</span>
-                <span className="num text-muted">{formatRupiah(amt)}</span>
+              <li key={c} className="flex items-center justify-between gap-3 text-sm">
+                <span className="min-w-0 break-words">{c}</span>
+                <span className="num shrink-0 text-muted">{formatRupiah(amt)}</span>
               </li>
             ))}
           </ul>

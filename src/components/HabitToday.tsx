@@ -31,16 +31,16 @@ export default function HabitToday({ habits, logs, reload }: { habits: Habit[]; 
           <li key={h.id}>
             <button
               onClick={() => toggleHabit(h, today, logs, reload)}
-              className={`flex min-h-[52px] w-full items-center gap-3 rounded-xl border px-3 text-left transition-colors ${
+              className={`flex min-h-[52px] w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
                 done ? 'border-pass-300/40 bg-pass-900' : 'border-line hover:border-gold-300'
               }`}
             >
               <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${done ? 'bg-pass-300 text-[#0B0B0B]' : 'border border-[#686868]'}`}>
                 {done && <Check size={16} />}
               </span>
-              <span className={`min-w-0 flex-1 truncate ${done ? 'text-pass-300' : ''}`}>{h.name}</span>
+              <span className={`min-w-0 flex-1 break-words leading-snug line-clamp-2 ${done ? 'text-pass-300' : ''}`}>{h.name}</span>
               {streak > 0 && (
-                <span className="num flex items-center gap-1 text-xs text-gold-300">
+                <span className="num flex shrink-0 items-center gap-1 text-xs text-gold-300">
                   <Flame size={14} /> {streak}
                 </span>
               )}

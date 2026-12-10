@@ -18,6 +18,7 @@ export default function ReportPage() {
   const { data, loading, error } = useLifeData();
   const inv = useInvestSub();
   const [month, setMonth] = useState(todayISO().slice(0, 7));
+  const [pickedYm, setPickedYm] = useState<string | null>(null);
   const [quranPages, setQuranPages] = useState<number | null>(null);
 
   useEffect(() => {
@@ -44,6 +45,7 @@ export default function ReportPage() {
 
   const trend = Array.from({ length: 6 }, (_, i) => shiftMonth(month, i - 5)).map((ym) => ({ ym, inc: sumFor(ym, 'masuk'), exp: sumFor(ym, 'keluar') }));
   const trendMax = Math.max(1, ...trend.flatMap((t) => [t.inc, t.exp]));
+  const selectedTrend = trend.find((t) => t.ym === pickedYm) ?? trend[trend.length - 1];
 
   const tasksDone = data.tasks.filter((t) => t.done && t.done_at?.startsWith(month)).length;
   const isCurrent = month === todayISO().slice(0, 7);
@@ -75,7 +77,7 @@ export default function ReportPage() {
         eyebrow="Laporan"
         title={monthName(month)}
         subtitle="Satu halaman untuk melihat uang, produktivitas, dan ibadah bulan ini."
-        action={<input type="month" className="input w-auto" value={month} max={todayISO().slice(0, 7)} onChange={(e) => e.target.value && setMonth(e.target.value)} aria-label="Pilih bulan" />}
+        action={<input type="month" className="input w-full sm:w-auto" value={month} max={todayISO().slice(0, 7)} onChange={(e) => e.target.value && setMonth(e.target.value)} aria-label="Pilih bulan" />}
       />
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -97,16 +99,46 @@ export default function ReportPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title="Tren 6 bulan">
-          <div className="flex h-48 items-end gap-3">
-            {trend.map((t) => (
-              <div key={t.ym} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-                <div className="flex h-full w-full items-end justify-center gap-1">
-                  <div className="w-1/2 max-w-[18px] rounded-t bg-pass-300 transition-all duration-500" style={{ height: `${(t.inc / trendMax) * 100}%` }} title={`Masuk ${formatRupiah(t.inc)}`} />
-                  <div className="w-1/2 max-w-[18px] rounded-t bg-block-300 transition-all duration-500" style={{ height: `${(t.exp / trendMax) * 100}%` }} title={`Keluar ${formatRupiah(t.exp)}`} />
-                </div>
-                <span className={`text-xs ${t.ym === month ? 'text-gold-300' : 'text-muted'}`}>{monthName(t.ym, 'short')}</span>
+          <div className="flex h-48 items-end gap-1.5 sm:gap-2">
+            {trend.map((t) => {
+              const selected = t.ym === selectedTrend.ym;
+              return (
+                <button
+                  key={t.ym}
+                  type="button"
+                  onClick={() => setPickedYm(t.ym)}
+                  aria-pressed={selected}
+                  className={`flex h-full flex-1 flex-col items-center justify-end gap-2 rounded-xl border p-1.5 transition-colors ${
+                    selected ? 'border-gold-300/60 bg-gold-300/10' : 'border-transparent hover:bg-subtle'
+                  }`}
+                >
+                  <div className="flex h-full w-full items-end justify-center gap-1">
+                    <div className="w-1/2 max-w-[18px] rounded-t bg-pass-300 transition-all duration-500" style={{ height: `${(t.inc / trendMax) * 100}%` }} title={`Masuk ${formatRupiah(t.inc)}`} />
+                    <div className="w-1/2 max-w-[18px] rounded-t bg-block-300 transition-all duration-500" style={{ height: `${(t.exp / trendMax) * 100}%` }} title={`Keluar ${formatRupiah(t.exp)}`} />
+                  </div>
+                  <span className={`text-xs ${selected ? 'font-medium text-gold-300' : t.ym === month ? 'text-ink' : 'text-muted'}`}>{monthName(t.ym, 'short')}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-4 rounded-xl border border-line bg-subtle p-3 text-xs">
+            <p className="font-medium text-gold-300">{monthName(selectedTrend.ym)}</p>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              <div className="min-w-0">
+                <p className="text-muted">Masuk</p>
+                <p className="num mt-0.5 break-words text-pass-300">{formatRupiah(selectedTrend.inc)}</p>
               </div>
-            ))}
+              <div className="min-w-0">
+                <p className="text-muted">Keluar</p>
+                <p className="num mt-0.5 break-words text-block-300">{formatRupiah(selectedTrend.exp)}</p>
+              </div>
+              <div className="min-w-0">
+                <p className="text-muted">Selisih</p>
+                <p className={`num mt-0.5 break-words ${selectedTrend.inc - selectedTrend.exp >= 0 ? 'text-gold-300' : 'text-block-300'}`}>
+                  {formatRupiah(selectedTrend.inc - selectedTrend.exp)}
+                </p>
+              </div>
+            </div>
           </div>
           <div className="mt-4 flex gap-4 text-xs text-muted">
             <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-pass-300" /> Masuk</span>
@@ -123,8 +155,8 @@ export default function ReportPage() {
                 return (
                   <li key={cat}>
                     <div className="mb-1 flex justify-between gap-3 text-sm">
-                      <span>{cat}{budget ? <span className={`ml-2 text-xs ${over ? 'text-block-300' : 'text-muted'}`}>budget {shortAmount(Number(budget.monthly_limit)) || formatRupiah(Number(budget.monthly_limit))}</span> : null}</span>
-                      <span className={`num ${over ? 'text-block-300' : 'text-muted'}`}>{formatRupiah(amt)}</span>
+                      <span className="min-w-0 flex-1 break-words">{cat}{budget ? <span className={`ml-2 text-xs ${over ? 'text-block-300' : 'text-muted'}`}>budget {shortAmount(Number(budget.monthly_limit)) || formatRupiah(Number(budget.monthly_limit))}</span> : null}</span>
+                      <span className={`num shrink-0 ${over ? 'text-block-300' : 'text-muted'}`}>{formatRupiah(amt)}</span>
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-subtle">
                       <div className={`h-full rounded-full ${over ? 'bg-block-300' : 'bg-gold-300'}`} style={{ width: `${(amt / expense) * 100}%` }} />
@@ -140,20 +172,20 @@ export default function ReportPage() {
 
         <Section title="Produktivitas & ibadah">
           <ul className="space-y-3 text-sm">
-            <li className="flex justify-between"><span className="text-muted">Tugas selesai</span><span className="num">{tasksDone}</span></li>
-            <li className="flex justify-between"><span className="text-muted">Konsistensi habit</span><span className="num">{habitRate === null ? (isCurrent ? '-' : 'hanya bulan berjalan') : `${habitRate}%`}</span></li>
-            <li className="flex justify-between"><span className="text-muted">Tilawah Quran</span><span className="num">{quranPages === null ? '...' : `${quranPages} halaman`}</span></li>
-            <li className="flex justify-between"><span className="text-muted">Goals tercapai (total)</span><span className="num">{data.goals.filter((g) => g.done).length} / {data.goals.length}</span></li>
+            <li className="flex justify-between gap-3"><span className="min-w-0 text-muted">Tugas selesai</span><span className="num shrink-0 text-right">{tasksDone}</span></li>
+            <li className="flex justify-between gap-3"><span className="min-w-0 text-muted">Konsistensi habit</span><span className="num shrink-0 text-right">{habitRate === null ? (isCurrent ? '-' : 'hanya bulan berjalan') : `${habitRate}%`}</span></li>
+            <li className="flex justify-between gap-3"><span className="min-w-0 text-muted">Tilawah Quran</span><span className="num shrink-0 text-right">{quranPages === null ? '...' : `${quranPages} halaman`}</span></li>
+            <li className="flex justify-between gap-3"><span className="min-w-0 text-muted">Goals tercapai (total)</span><span className="num shrink-0 text-right">{data.goals.filter((g) => g.done).length} / {data.goals.length}</span></li>
           </ul>
         </Section>
 
         <Section title="Posisi keuangan saat ini">
           <ul className="space-y-3 text-sm">
-            <li className="flex justify-between"><span className="text-muted">Saldo dompet</span><span className="num">{formatRupiah(wallets)}</span></li>
-            <li className="flex justify-between"><span className="text-muted">Nilai investasi</span><span className="num">{formatRupiah(investValue)}</span></li>
-            <li className="flex justify-between"><span className="text-muted">Piutang</span><span className="num text-pass-300">{formatRupiah(piutang)}</span></li>
-            <li className="flex justify-between"><span className="text-muted">Utang</span><span className="num text-block-300">-{formatRupiah(utang)}</span></li>
-            <li className="flex justify-between border-t border-line pt-3"><span className="text-muted">Langganan masuk / keluar per bulan</span><span className="num">{formatRupiah(subsIn)} / {formatRupiah(subsOut)}</span></li>
+            <li className="flex justify-between gap-3"><span className="min-w-0 text-muted">Saldo dompet</span><span className="num shrink-0 text-right">{formatRupiah(wallets)}</span></li>
+            <li className="flex justify-between gap-3"><span className="min-w-0 text-muted">Nilai investasi</span><span className="num shrink-0 text-right">{formatRupiah(investValue)}</span></li>
+            <li className="flex justify-between gap-3"><span className="min-w-0 text-muted">Piutang</span><span className="num shrink-0 text-right text-pass-300">{formatRupiah(piutang)}</span></li>
+            <li className="flex justify-between gap-3"><span className="min-w-0 text-muted">Utang</span><span className="num shrink-0 text-right text-block-300">-{formatRupiah(utang)}</span></li>
+            <li className="flex flex-col gap-1 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between"><span className="min-w-0 text-muted">Langganan masuk / keluar per bulan</span><span className="num shrink-0 sm:text-right">{formatRupiah(subsIn)} / {formatRupiah(subsOut)}</span></li>
           </ul>
         </Section>
       </div>

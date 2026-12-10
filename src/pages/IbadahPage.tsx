@@ -145,7 +145,7 @@ export default function IbadahPage() {
           <div className="card col-span-2 p-5 lg:col-span-1">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-medium uppercase tracking-wider text-muted">Menuju khatam {khatam ? `ke-${khatam + 1}` : ''}</p>
-              <button onClick={() => setKhatamOpen(true)} aria-label="Pengaturan khatam" className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:text-gold-300"><Target size={15} /></button>
+              <button onClick={() => setKhatamOpen(true)} aria-label="Pengaturan khatam" className="flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:text-gold-300"><Target size={15} /></button>
             </div>
             <p className="num mt-2 text-xl">{startPage + (cyclePages % cycleTotal) > QURAN_PAGES ? QURAN_PAGES : startPage + (cyclePages % cycleTotal)} / {QURAN_PAGES}</p>
             <p className="text-xs text-muted">siklus ini mulai dari halaman {startPage}</p>
@@ -163,8 +163,8 @@ export default function IbadahPage() {
                 <RotateCcw size={15} /> Khatam lagi, mulai dari awal
               </button>
             ) : (
-              <button className="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-lg border border-line !py-2 text-xs text-muted transition-colors hover:border-gold-300 hover:text-gold-300" onClick={() => setKhatamOpen(true)}>
-                <RotateCcw size={13} /> Atur posisi mulai siklus (misal: mulai halaman 250)
+              <button className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-line px-3 py-2 text-center text-xs leading-snug text-muted transition-colors hover:border-gold-300 hover:text-gold-300" onClick={() => setKhatamOpen(true)}>
+                <RotateCcw size={13} className="shrink-0" /> Atur posisi mulai siklus (misal: mulai halaman 250)
               </button>
             )}
           </div>
@@ -179,7 +179,7 @@ export default function IbadahPage() {
         </form>
         <div className="mt-3 flex flex-wrap gap-2">
           {[1, 2, 4, 10, 20].map((n) => (
-            <button key={n} type="button" onClick={() => setPages(String(n))} className="min-h-[36px] rounded-lg border border-line px-3 text-xs text-muted transition-colors hover:border-gold-300 hover:text-gold-300">
+            <button key={n} type="button" onClick={() => setPages(String(n))} className="min-h-[40px] rounded-lg border border-line px-3.5 text-xs text-muted transition-colors hover:border-gold-300 hover:text-gold-300">
               {n === 20 ? '1 juz' : `${n} hal`}
             </button>
           ))}
@@ -194,10 +194,10 @@ export default function IbadahPage() {
                 <li key={l.id} className="group flex items-center gap-3 py-3">
                   <BookOpen size={16} className="shrink-0 text-gold-300" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm">{l.pages} halaman{l.note ? ` · ${l.note}` : ''}</p>
+                    <p className="break-words text-sm leading-snug line-clamp-2">{l.pages} halaman{l.note ? ` · ${l.note}` : ''}</p>
                     <p className="num text-xs text-muted">{l.log_date === today ? 'Hari ini' : formatDate(l.log_date)}</p>
                   </div>
-                  <button onClick={() => confirm('Hapus catatan ini?') && run(supabase.from('quran_logs').delete().eq('id', l.id), reloadLogs)} aria-label="Hapus" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:text-block-300 sm:opacity-0 sm:group-hover:opacity-100">
+                  <button onClick={() => confirm('Hapus catatan ini?') && run(supabase.from('quran_logs').delete().eq('id', l.id), reloadLogs)} aria-label="Hapus" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:text-block-300 sm:opacity-0 sm:group-hover:opacity-100">
                     <Trash2 size={15} />
                   </button>
                 </li>

@@ -28,7 +28,7 @@ export default function TaskItem({ task, reload, showDelete = false }: { task: T
         <Check size={18} />
       </button>
       <div className="min-w-0 flex-1">
-        <p className={`truncate ${task.done ? 'text-muted line-through' : ''}`}>{task.title}</p>
+        <p className={`break-words leading-snug line-clamp-2 ${task.done ? 'text-muted line-through' : ''}`}>{task.title}</p>
         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
           <span className={`rounded-md px-2 py-0.5 ${priorityStyle[task.priority]}`}>{priorityLabel[task.priority]}</span>
           {task.due_date && (

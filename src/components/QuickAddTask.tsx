@@ -23,9 +23,9 @@ export default function QuickAddTask({ reload, withOptions = false }: { reload: 
     <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
       <input className="input flex-1" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Tambah tugas, lalu tekan Enter" />
       {withOptions && (
-        <div className="flex gap-2">
-          <input className="input sm:w-40" type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-label="Tanggal" />
-          <select className="input sm:w-32" value={priority} onChange={(e) => setPriority(Number(e.target.value))} aria-label="Prioritas">
+        <div className="grid grid-cols-1 gap-2 sm:flex">
+          <input className="input min-w-0 sm:w-40" type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-label="Tanggal" />
+          <select className="input min-w-0 sm:w-32" value={priority} onChange={(e) => setPriority(Number(e.target.value))} aria-label="Prioritas">
             <option value={1}>Penting</option>
             <option value={2}>Sedang</option>
             <option value={3}>Santai</option>

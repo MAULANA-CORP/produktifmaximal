@@ -5,6 +5,11 @@
 @layer base {
   html {
     overflow-x: clip;
+    color-scheme: dark;
+  }
+  select option {
+    background-color: #151515;
+    color: #FAFAFA;
   }
   body {
     @apply bg-canvas font-sans text-ink antialiased;
@@ -48,7 +53,20 @@
     @apply font-mono;
     font-variant-numeric: tabular-nums lining-nums;
   }
+}
+
+@layer utilities {
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom);
+  }
+  .safe-bottom-pad {
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }

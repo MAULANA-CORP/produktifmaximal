@@ -6,7 +6,7 @@ import { formatDate, todayISO } from '../lib/format';
 import { Empty, Field, Modal, PageHeader, Section, Stat } from '../components/ui';
 
 const statusMeta = {
-  baru: { label: 'Menyihafal', chip: 'bg-gold-300/15 text-gold-300' },
+  baru: { label: 'Menghafal', chip: 'bg-gold-300/15 text-gold-300' },
   murojaah: { label: 'Murojaah', chip: 'bg-warn-900 text-warn-300' },
   kuat: { label: 'Kuat', chip: 'bg-pass-900 text-pass-300' },
 } as const;
@@ -105,8 +105,8 @@ export default function HafalanPage() {
             return (
               <div key={i.id} className="card p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold inline-flex items-center gap-2"><Brain size={16} className="shrink-0 text-gold-300" /> {i.surah}</p>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 items-center gap-2"><Brain size={16} className="shrink-0 text-gold-300" /><p className="min-w-0 break-words font-semibold leading-snug">{i.surah}</p></div>
                     <p className="text-xs text-muted">Ayat {i.ayat_from}{i.ayat_to !== i.ayat_from ? `-${i.ayat_to}` : ''}{i.group_name ? ` · ${i.group_name}` : ''}</p>
                   </div>
                   <span className={`shrink-0 rounded-full px-3 py-1 text-xs ${statusMeta[i.status].chip}`}>{statusMeta[i.status].label}</span>
@@ -115,16 +115,16 @@ export default function HafalanPage() {
                   {i.review_count}x review · {i.last_review ? `terakhir ${formatDate(i.last_review)}` : 'belum pernah review'}
                   {i.target_date ? ` · target tuntas ${formatDate(i.target_date)}` : ''}
                 </p>
-                {i.note && <p className="mt-1 truncate text-xs text-muted">{i.note}</p>}
+                {i.note && <p className="mt-1 break-words text-xs text-muted line-clamp-2">{i.note}</p>}
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <button className="btn-gold !px-4 !py-2 text-xs" onClick={() => review(i)}>Review sekarang</button>
+                  <button className="btn-gold !min-h-[40px] !px-3.5 !py-2 text-xs" onClick={() => review(i)}>Review sekarang</button>
                   {(['baru', 'murojaah', 'kuat'] as StatusKey[]).filter((s) => s !== i.status).map((s) => (
-                    <button key={s} onClick={() => setStatus(i, s)} className="min-h-[36px] rounded-lg border border-line px-3 text-xs text-muted transition-colors hover:border-gold-300 hover:text-gold-300">
+                    <button key={s} onClick={() => setStatus(i, s)} className="min-h-[40px] rounded-lg border border-line px-3 text-xs text-muted transition-colors hover:border-gold-300 hover:text-gold-300">
                       Jadikan {statusMeta[s].label.toLowerCase()}
                     </button>
                   ))}
-                  <button onClick={() => setEditing(i)} aria-label="Edit hafalan" className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:text-gold-300"><Pencil size={14} /></button>
-                  <button onClick={() => remove(i)} aria-label="Hapus hafalan" className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:text-block-300"><Trash2 size={14} /></button>
+                  <button onClick={() => setEditing(i)} aria-label="Edit hafalan" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:text-gold-300"><Pencil size={14} /></button>
+                  <button onClick={() => remove(i)} aria-label="Hapus hafalan" className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:text-block-300"><Trash2 size={14} /></button>
                   {stale && <span className="text-xs text-warn-300">lewat 7 hari</span>}
                 </div>
               </div>
@@ -135,7 +135,7 @@ export default function HafalanPage() {
 
       <Section title="Cara pakai" className="mt-6">
         <ul className="list-inside list-disc space-y-2 text-sm text-muted">
-          <li>Setiap kali hafal baru (setoran), tambahkan di sini dengan status "Menyihafal".</li>
+          <li>Setiap kali hafal baru (setoran), tambahkan di sini dengan status "Menghafal".</li>
           <li>Setelah hafal, review rutin. Tekan "Review sekarang" setiap kali selesai mengulang — tanggal terakhir otomatis tercatat.</li>
           <li>Kalau hafalan mulai goyah, ubah status ke "Murojaah" supaya masuk peringatan.</li>
           <li>Kalau sudah stabil (tidak pernah salah walau jarang diulang), ubah ke "Kuat".</li>
@@ -186,7 +186,7 @@ function ItemModal({ item, onClose, reload }: { item: HafalanItem | null; onClos
           <Field label="Ayat dari"><input className="input num" inputMode="numeric" value={from} onChange={(e) => setFrom(e.target.value.replace(/\D/g, ''))} /></Field>
           <Field label="Ayat sampai"><input className="input num" inputMode="numeric" value={to} onChange={(e) => setTo(e.target.value.replace(/\D/g, ''))} /></Field>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Grup / halaqah">
             <input className="input" value={group} onChange={(e) => setGroup(e.target.value)} placeholder="Misal: Halaqah Masjid" />
           </Field>
@@ -198,7 +198,7 @@ function ItemModal({ item, onClose, reload }: { item: HafalanItem | null; onClos
             </select>
           </Field>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Target tuntas">
             <input className="input" type="date" value={target} onChange={(e) => setTarget(e.target.value)} />
           </Field>

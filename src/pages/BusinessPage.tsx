@@ -76,35 +76,40 @@ export default function BusinessPage() {
               const hasil = bagiHasilTotal(trx, b.id);
               const last = lastTrxDate(trx, b.id);
               return (
-                <li key={b.id} className={`py-3 ${b.status === 'selesai' ? 'opacity-60' : ''}`}>
-                  <div className="flex flex-wrap items-center gap-3">
+                <li key={b.id} className={`py-3.5 ${b.status === 'selesai' ? 'opacity-60' : ''}`}>
+                  <div className="flex items-start gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-subtle text-gold-300">
                       <Building2 size={17} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">
-                        {b.name}
-                        <span className="ml-2 rounded-md bg-subtle px-1.5 py-0.5 text-[11px] uppercase tracking-wide text-muted">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="break-words font-medium leading-snug">{b.name}</span>
+                        <span className="rounded-md bg-subtle px-1.5 py-0.5 text-[11px] uppercase tracking-wide text-muted">
                           {bisnisKindLabel[b.kind]}{b.status === 'selesai' ? ' · selesai' : ''}
                         </span>
-                      </p>
-                      <p className="num truncate text-xs text-muted">
-                        Modal {formatRupiah(net)} · Bagi hasil {formatRupiah(hasil)}
-                        {last ? ` · terakhir ${formatDate(last)}` : ''}
+                      </div>
+                      <p className="num mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-muted">
+                        <span>Modal {formatRupiah(net)}</span>
+                        <span>· Bagi hasil {formatRupiah(hasil)}</span>
+                        {last && <span>· terakhir {formatDate(last)}</span>}
                       </p>
                     </div>
-                    <button className="btn-ghost" onClick={() => setTrxForm({ business: b, kind: 'modal_masuk' })}>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <button className="btn-ghost !min-h-[40px] px-3 text-xs sm:text-sm" onClick={() => setTrxForm({ business: b, kind: 'modal_masuk' })}>
                       <TrendingUp size={15} /> Setor
                     </button>
-                    <button className="btn-ghost" onClick={() => setTrxForm({ business: b, kind: 'bagi_hasil' })}>
+                    <button className="btn-ghost !min-h-[40px] px-3 text-xs sm:text-sm" onClick={() => setTrxForm({ business: b, kind: 'bagi_hasil' })}>
                       <HandCoins size={15} /> Bagi hasil
                     </button>
-                    <button className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:text-gold-300" aria-label="Riwayat" onClick={() => setDetail(b)}>
-                      <Paperclip size={15} />
-                    </button>
-                    <button className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:text-gold-300" aria-label="Edit bisnis" onClick={() => setForm(b)}>
-                      <Pencil size={15} />
-                    </button>
+                    <div className="ml-auto flex items-center gap-1">
+                      <button className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:text-gold-300" aria-label="Riwayat" onClick={() => setDetail(b)}>
+                        <Paperclip size={15} />
+                      </button>
+                      <button className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:text-gold-300" aria-label="Edit bisnis" onClick={() => setForm(b)}>
+                        <Pencil size={15} />
+                      </button>
+                    </div>
                   </div>
                 </li>
               );
@@ -187,7 +192,7 @@ function BusinessForm({ business, reload, onClose, onDeleted }: {
         <Field label="Nama bisnis / partner">
           <input className="input" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Contoh: Kebun Strawberry, KMP, Toko A" />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Jenis">
             <select className="input" value={kind} onChange={(e) => setKind(e.target.value as Business['kind'])}>
               <option value="bisnis">Bisnis saya</option>
@@ -291,38 +296,42 @@ function DetailModal({ business, trx, onTrx, onDocs, reload, onClose }: {
 
   return (
     <Modal title={`Riwayat · ${business.name}`} open onClose={onClose}>
-      <div className="mb-4 grid grid-cols-3 gap-2 text-center text-xs">
-        <div className="rounded-xl bg-subtle px-2 py-2">
+      <div className="mb-4 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3 sm:text-center">
+        <div className="flex items-center justify-between rounded-xl bg-subtle px-3 py-2 sm:block sm:px-2">
           <p className="text-muted">Disetor</p>
-          <p className="num mt-1 font-semibold">{formatRupiah(modalMasuk(trx, business.id))}</p>
+          <p className="num font-semibold sm:mt-1">{formatRupiah(modalMasuk(trx, business.id))}</p>
         </div>
-        <div className="rounded-xl bg-subtle px-2 py-2">
+        <div className="flex items-center justify-between rounded-xl bg-subtle px-3 py-2 sm:block sm:px-2">
           <p className="text-muted">Ditarik</p>
-          <p className="num mt-1 font-semibold">{formatRupiah(modalTarik(trx, business.id))}</p>
+          <p className="num font-semibold sm:mt-1">{formatRupiah(modalTarik(trx, business.id))}</p>
         </div>
-        <div className="rounded-xl bg-subtle px-2 py-2">
+        <div className="flex items-center justify-between rounded-xl bg-subtle px-3 py-2 sm:block sm:px-2">
           <p className="text-muted">Bagi hasil</p>
-          <p className="num mt-1 font-semibold text-pass-300">{formatRupiah(bagiHasilTotal(trx, business.id))}</p>
+          <p className="num font-semibold text-pass-300 sm:mt-1">{formatRupiah(bagiHasilTotal(trx, business.id))}</p>
         </div>
       </div>
       {trx.length ? (
         <ul className="divide-y divide-line">
           {trx.map((t) => (
-            <li key={t.id} className="flex items-center gap-2 py-2.5 text-sm">
-              <span className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] ${t.kind === 'bagi_hasil' ? 'bg-pass-900 text-pass-300' : 'bg-subtle text-muted'}`}>
-                {kindLabel[t.kind]}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="num truncate">{formatRupiah(Number(t.amount))}</p>
-                <p className="truncate text-xs text-muted">
+            <li key={t.id} className="py-3 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] ${t.kind === 'bagi_hasil' ? 'bg-pass-900 text-pass-300' : 'bg-subtle text-muted'}`}>
+                  {kindLabel[t.kind]}
+                </span>
+                <p className="num font-medium">{formatRupiah(Number(t.amount))}</p>
+              </div>
+              <div className="mt-1.5 flex items-center justify-between gap-2">
+                <p className="min-w-0 flex-1 break-words text-xs text-muted">
                   {formatDate(t.trx_date)}
                   {t.note ? ` · ${t.note}` : ''}
                   {t.kind === 'bagi_hasil' ? (t.zakat_paid ? ' · zakat sudah' : ' · zakat belum') : ''}
                 </p>
+                <div className="flex shrink-0 items-center">
+                  <button aria-label="Dokumen" onClick={() => onDocs(t)} className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:text-gold-300"><Paperclip size={15} /></button>
+                  <button aria-label="Edit" onClick={() => onTrx(t)} className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:text-gold-300"><Pencil size={15} /></button>
+                  <button aria-label="Hapus" onClick={() => remove(t)} className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:text-block-300"><Trash2 size={15} /></button>
+                </div>
               </div>
-              <button aria-label="Dokumen" onClick={() => onDocs(t)} className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:text-gold-300"><Paperclip size={15} /></button>
-              <button aria-label="Edit" onClick={() => onTrx(t)} className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:text-gold-300"><Pencil size={15} /></button>
-              <button aria-label="Hapus" onClick={() => remove(t)} className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:text-block-300"><Trash2 size={15} /></button>
             </li>
           ))}
         </ul>

@@ -66,9 +66,9 @@ export default function TodayPage() {
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-300 text-[#0B0B0B]">
             <Target size={20} />
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="text-xs font-medium uppercase tracking-wider text-gold-300">Fokus utama</p>
-            <p className="truncate text-lg font-semibold">{focus.title}</p>
+            <p className="break-words text-lg font-semibold leading-snug line-clamp-2">{focus.title}</p>
           </div>
         </div>
       )}
@@ -92,10 +92,13 @@ export default function TodayPage() {
           {subsDue.length > 0 && (
             <div className="card border-warn-300/40 p-5">
               <p className="text-xs font-medium uppercase tracking-wider text-warn-300">Langganan perlu dibayar</p>
-              <ul className="mt-2 space-y-1 text-sm">
+              <ul className="mt-2 space-y-2 text-sm">
                 {subsDue.map((s) => (
-                  <li key={s.id} className="flex justify-between gap-3">
-                    <span className="truncate">{s.name} · {s.next_due! < today ? 'terlambat' : s.next_due === today ? 'hari ini' : formatDate(s.next_due!)}</span>
+                  <li key={s.id} className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words leading-snug">{s.name}</p>
+                      <p className="text-xs text-muted">{s.next_due! < today ? 'Terlambat' : s.next_due === today ? 'Hari ini' : formatDate(s.next_due!)}</p>
+                    </div>
                     <span className="num shrink-0">{formatRupiah(Number(s.amount))}</span>
                   </li>
                 ))}
@@ -106,10 +109,13 @@ export default function TodayPage() {
           {bills.length > 0 && (
             <div className="card border-pass-300/40 p-5">
               <p className="text-xs font-medium uppercase tracking-wider text-pass-300">Siap ditagih dari klien</p>
-              <ul className="mt-2 space-y-1 text-sm">
+              <ul className="mt-2 space-y-2 text-sm">
                 {bills.map((s) => (
-                  <li key={s.id} className="flex justify-between gap-3">
-                    <span className="truncate">{s.client_name} · {s.next_billing < today ? 'terlambat' : s.next_billing === today ? 'hari ini' : formatDate(s.next_billing)}</span>
+                  <li key={s.id} className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words leading-snug">{s.client_name}</p>
+                      <p className="text-xs text-muted">{s.next_billing < today ? 'Terlambat' : s.next_billing === today ? 'Hari ini' : formatDate(s.next_billing)}</p>
+                    </div>
                     <span className="num shrink-0 text-pass-300">{formatRupiah(Number(s.amount))}</span>
                   </li>
                 ))}
@@ -122,7 +128,7 @@ export default function TodayPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <Section title="Tugas hari ini" action={<Link to="/produktivitas" className="text-sm text-muted hover:text-gold-300">Semua tugas</Link>}>
+          <Section title="Tugas hari ini" action={<Link to="/produktivitas" className="inline-flex min-h-[44px] items-center px-1 text-sm text-muted hover:text-gold-300">Semua tugas</Link>}>
             <QuickAddTask reload={reload} />
             <ul className="mt-4 space-y-1">
               {todayTasks.map((t) => (
@@ -132,7 +138,7 @@ export default function TodayPage() {
             {todayTasks.length === 0 && <div className="mt-4"><Empty>Belum ada tugas untuk hari ini. Tulis 3 hal terpenting dulu.</Empty></div>}
           </Section>
 
-          <Section title="Habit hari ini" action={<Link to="/produktivitas?tab=habit" className="text-sm text-muted hover:text-gold-300">Atur habit</Link>}>
+          <Section title="Habit hari ini" action={<Link to="/produktivitas?tab=habit" className="inline-flex min-h-[44px] items-center px-1 text-sm text-muted hover:text-gold-300">Atur habit</Link>}>
             {data.habits.length ? <HabitToday habits={data.habits} logs={data.habitLogs} reload={reload} /> : <Empty>Belum ada habit. Tambahkan di halaman Produktivitas.</Empty>}
           </Section>
         </div>
@@ -140,7 +146,7 @@ export default function TodayPage() {
         <div className="space-y-6">
           <Section
             title="Saldo"
-            action={<Link to="/keuangan" className="text-sm text-muted hover:text-gold-300">Kelola dompet</Link>}
+            action={<Link to="/keuangan" className="inline-flex min-h-[44px] items-center px-1 text-sm text-muted hover:text-gold-300">Kelola dompet</Link>}
           >
             {wallets.length ? (
               <ul className="space-y-3">
@@ -148,8 +154,8 @@ export default function TodayPage() {
                   const bal = accountBalance(a.opening_balance, data.transactions, a.id);
                   return (
                     <li key={a.id} className="flex items-center justify-between gap-3">
-                      <span className="truncate text-sm">{a.name}</span>
-                      <span className={`num text-sm ${bal < 0 ? 'text-block-300' : ''}`}>{formatRupiah(bal)}</span>
+                      <span className="min-w-0 flex-1 truncate text-sm">{a.name}</span>
+                      <span className={`num shrink-0 text-sm ${bal < 0 ? 'text-block-300' : ''}`}>{formatRupiah(bal)}</span>
                     </li>
                   );
                 })}
@@ -160,14 +166,14 @@ export default function TodayPage() {
           </Section>
 
           {activeGoals.length > 0 && (
-            <Section title="Goals aktif" action={<Link to="/goals" className="text-sm text-muted hover:text-gold-300">Semua</Link>}>
+            <Section title="Goals aktif" action={<Link to="/goals" className="inline-flex min-h-[44px] items-center px-1 text-sm text-muted hover:text-gold-300">Semua</Link>}>
               <ul className="space-y-4">
                 {activeGoals.map((g) => {
                   const pct = g.target_amount ? Math.min(100, (Number(g.saved_amount) / Number(g.target_amount)) * 100) : null;
                   return (
                     <li key={g.id}>
                       <div className="flex justify-between gap-3 text-sm">
-                        <span className="truncate">{g.title}</span>
+                        <span className="min-w-0 flex-1 break-words line-clamp-2">{g.title}</span>
                         {pct !== null && <span className="num shrink-0 text-gold-300">{Math.round(pct)}%</span>}
                       </div>
                       {pct !== null && (
@@ -187,11 +193,11 @@ export default function TodayPage() {
               <ul className="space-y-3">
                 {dueSoon.map((d) => (
                   <li key={d.id} className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm">{d.direction === 'utang' ? `Bayar ke ${d.person}` : `Tagih ${d.person}`}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-sm leading-snug">{d.direction === 'utang' ? `Bayar ke ${d.person}` : `Tagih ${d.person}`}</p>
                       <p className={`num text-xs ${d.due_date! < today ? 'text-block-300' : 'text-muted'}`}>{formatDate(d.due_date!)}</p>
                     </div>
-                    <span className={`num text-sm ${d.direction === 'utang' ? 'text-block-300' : 'text-pass-300'}`}>{formatRupiah(Number(d.amount))}</span>
+                    <span className={`num shrink-0 text-sm ${d.direction === 'utang' ? 'text-block-300' : 'text-pass-300'}`}>{formatRupiah(Number(d.amount))}</span>
                   </li>
                 ))}
               </ul>

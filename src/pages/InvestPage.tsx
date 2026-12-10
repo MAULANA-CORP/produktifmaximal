@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowDownRight, ArrowUpRight, Pencil, Plus, Trash2 } from 'lucide-react';
 import { run } from '../lib/useLifeData';
 import { supabase } from '../lib/supabase';
@@ -48,30 +48,35 @@ function InvestmentList({ data, reload }: { data: { investments: Investment[] };
             const c = Number(inv.units) * Number(inv.cost_per_unit);
             const pl = val - c;
             return (
-              <li key={inv.id} className="group py-3">
-                <div className="flex items-center gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{inv.name}</p>
-                    <p className="num truncate text-xs text-muted">
-                      {inv.kind} · {Number(inv.units)} {inv.unit_label} · beli {formatRupiah(Number(inv.cost_per_unit))} / sekarang {formatRupiah(Number(inv.current_price))}
-                    </p>
-                  </div>
+              <li key={inv.id} className="group py-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 flex-1 break-words font-medium leading-snug">{inv.name}</p>
                   <div className="shrink-0 text-right">
-                    <p className="num">{formatRupiah(val)}</p>
+                    <p className="num text-sm font-medium sm:text-base">{formatRupiah(val)}</p>
                     <p className={`num text-xs ${pl >= 0 ? 'text-pass-300' : 'text-block-300'}`}>{pl >= 0 ? '+' : ''}{formatRupiah(pl)}</p>
                   </div>
-                  <button onClick={() => { setEditing(inv); setFormOpen(true); }} aria-label="Perbarui harga" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-gold-300 sm:opacity-0 sm:group-hover:opacity-100">
-                    <Pencil size={16} />
-                  </button>
-                  <button
-                    onClick={() => confirm(`Hapus "${inv.name}" beserta riwayat beli-jualnya?`) && run(supabase.from('investments').delete().eq('id', inv.id), reload)}
-                    aria-label="Hapus"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-block-300 sm:opacity-0 sm:group-hover:opacity-100"
-                  >
-                    <Trash2 size={16} />
-                  </button>
                 </div>
-                <TrxButtons inv={inv} reload={reload} />
+                <p className="num mt-1 break-words text-xs text-muted">
+                  {inv.kind} · {Number(inv.units)} {inv.unit_label} · beli {formatRupiah(Number(inv.cost_per_unit))} / sekarang {formatRupiah(Number(inv.current_price))}
+                </p>
+                <TrxButtons
+                  inv={inv}
+                  reload={reload}
+                  actions={
+                    <>
+                      <button onClick={() => { setEditing(inv); setFormOpen(true); }} aria-label="Perbarui harga" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-gold-300 sm:opacity-0 sm:group-hover:opacity-100">
+                        <Pencil size={16} />
+                      </button>
+                      <button
+                        onClick={() => confirm(`Hapus "${inv.name}" beserta riwayat beli-jualnya?`) && run(supabase.from('investments').delete().eq('id', inv.id), reload)}
+                        aria-label="Hapus"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-block-300 sm:opacity-0 sm:group-hover:opacity-100"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </>
+                  }
+                />
               </li>
             );
           })}
@@ -84,7 +89,7 @@ function InvestmentList({ data, reload }: { data: { investments: Investment[] };
   );
 }
 
-function TrxButtons({ inv, reload }: { inv: Investment; reload: () => Promise<void> }) {
+function TrxButtons({ inv, reload, actions }: { inv: Investment; reload: () => Promise<void>; actions?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<'beli' | 'jual'>('beli');
   const [units, setUnits] = useState('');
@@ -119,21 +124,24 @@ function TrxButtons({ inv, reload }: { inv: Investment; reload: () => Promise<vo
 
   return (
     <>
-      <div className="mt-2 flex gap-2">
-        <button onClick={() => openWith('beli')} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-pass-900 px-3 text-xs font-medium text-pass-300 transition-colors hover:brightness-125">
-          <ArrowUpRight size={14} /> Beli
-        </button>
-        <button onClick={() => openWith('jual')} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-block-900 px-3 text-xs font-medium text-block-300 transition-colors hover:brightness-125">
-          <ArrowDownRight size={14} /> Jual
-        </button>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <button onClick={() => openWith('beli')} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-pass-900 px-3.5 text-xs font-medium text-pass-300 transition-colors hover:brightness-125">
+            <ArrowUpRight size={14} /> Beli
+          </button>
+          <button onClick={() => openWith('jual')} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-block-900 px-3.5 text-xs font-medium text-block-300 transition-colors hover:brightness-125">
+            <ArrowDownRight size={14} /> Jual
+          </button>
+        </div>
+        {actions && <div className="flex items-center gap-1">{actions}</div>}
       </div>
       <Modal title={`${kind === 'beli' ? 'Beli' : 'Jual'} ${inv.name}`} open={open} onClose={() => setOpen(false)}>
         <form onSubmit={submit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label={`Jumlah (${inv.unit_label})`}><input className="input num" inputMode="decimal" autoFocus value={units} onChange={(e) => setUnits(e.target.value)} placeholder="0" /></Field>
             <Field label="Harga per unit"><MoneyInput value={price} onChange={setPrice} /></Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Biaya (fee)"><MoneyInput value={fee} onChange={setFee} /></Field>
             <Field label="Tanggal"><input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
           </div>
@@ -164,7 +172,7 @@ function InvestmentForm({ open, onClose, editing, reload }: { open: boolean; onC
     <Modal title={editing ? 'Perbarui instrumen' : 'Instrumen baru'} open={open} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4" key={editing?.id ?? 'new'}>
         <Field label="Nama"><input className="input" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="BBCA, Bibit Suka Nikah, Emas Antam..." /></Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Jenis">
             <select className="input" value={kind} onChange={(e) => setKind(e.target.value)}>
               {kinds.map((k) => <option key={k} value={k}>{k}</option>)}
@@ -196,7 +204,7 @@ function TrxHistory({ data, reload }: { data: { investmentTrx: InvestmentTrx[]; 
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{invName(t.investment_id)}</p>
-                <p className="num truncate text-xs text-muted">{formatDate(t.trx_date)} · {Number(t.units)} unit @ {formatRupiah(Number(t.price_per_unit))}{Number(t.fee) ? ` · fee ${formatRupiah(Number(t.fee))}` : ''}</p>
+                <p className="num break-words text-xs text-muted">{formatDate(t.trx_date)} · {Number(t.units)} unit @ {formatRupiah(Number(t.price_per_unit))}{Number(t.fee) ? ` · fee ${formatRupiah(Number(t.fee))}` : ''}</p>
               </div>
               <button onClick={() => confirm('Hapus catatan ini?') && run(supabase.from('investment_trx').delete().eq('id', t.id), reload)} aria-label="Hapus" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-block-300 sm:opacity-0 sm:group-hover:opacity-100">
                 <Trash2 size={15} />

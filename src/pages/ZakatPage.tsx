@@ -151,13 +151,13 @@ export default function ZakatPage() {
           <ul className="space-y-2 text-sm">
             {rows.map(([label, value, color]) => (
               <li key={label} className="flex justify-between gap-3">
-                <span className="text-muted">{label}</span>
-                <span className={`num ${color ?? ''}`}>{formatRupiah(value)}</span>
+                <span className="min-w-0 text-muted">{label}</span>
+                <span className={`num shrink-0 text-right ${color ?? ''}`}>{formatRupiah(value)}</span>
               </li>
             ))}
             <li className="flex justify-between gap-3 border-t border-line pt-2 font-semibold">
-              <span>Total harta</span>
-              <span className="num">{formatRupiah(wealth)}</span>
+              <span className="min-w-0">Total harta</span>
+              <span className="num shrink-0 text-right">{formatRupiah(wealth)}</span>
             </li>
           </ul>
           <div className="mt-4 h-2 overflow-hidden rounded-full bg-subtle">
@@ -178,9 +178,9 @@ export default function ZakatPage() {
 
         <Section title="Zakat penghasilan bulan ini">
           <ul className="space-y-2 text-sm">
-            <li className="flex justify-between"><span className="text-muted">Pemasukan bulan ini</span><span className="num">{formatRupiah(monthIncome)}</span></li>
-            <li className="flex justify-between"><span className="text-muted">Nisab bulanan</span><span className="num">{formatRupiah(incomeNisab)}</span></li>
-            <li className="flex justify-between border-t border-line pt-2 font-semibold"><span>Zakat 2,5%</span><span className="num">{formatRupiah(zakatIncome)}</span></li>
+            <li className="flex justify-between gap-3"><span className="min-w-0 text-muted">Pemasukan bulan ini</span><span className="num shrink-0 text-right">{formatRupiah(monthIncome)}</span></li>
+            <li className="flex justify-between gap-3"><span className="min-w-0 text-muted">Nisab bulanan</span><span className="num shrink-0 text-right">{formatRupiah(incomeNisab)}</span></li>
+            <li className="flex justify-between gap-3 border-t border-line pt-2 font-semibold"><span className="min-w-0">Zakat 2,5%</span><span className="num shrink-0 text-right">{formatRupiah(zakatIncome)}</span></li>
           </ul>
           <p className="mt-3 text-xs text-muted">Banyak ulama membolehkan zakat penghasilan dibayar tiap gajian bila sudah capai nisab bulanan. Pilih salah satu cara (maal tahunan atau penghasilan bulanan) agar tidak dobel.</p>
           <button className="btn-ghost mt-4 w-full" disabled={!zakatIncome} onClick={() => setPayAmount(Math.round(zakatIncome))}>
@@ -197,17 +197,21 @@ export default function ZakatPage() {
           <>
             <ul className="divide-y divide-line">
               {incomeItems.map((i) => (
-                <li key={i.id} className="flex items-center gap-3 py-2.5 text-sm">
-                  <span className="num shrink-0 text-xs text-muted">{formatDate(i.date)}</span>
-                  <span className="min-w-0 flex-1 truncate">{i.source}</span>
-                  <span className="num shrink-0">{formatRupiah(i.amount)}</span>
-                  <span className="num w-20 shrink-0 text-right text-xs text-gold-300">{formatRupiah(Math.round(i.amount * RATE))}</span>
+                <li key={i.id} className="py-3 text-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0 flex-1 break-words font-medium leading-snug">{i.source}</span>
+                    <span className="num shrink-0">{formatRupiah(i.amount)}</span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between gap-3 text-xs">
+                    <span className="num text-muted">{formatDate(i.date)}</span>
+                    <span className="num shrink-0 text-gold-300">Zakat 2,5%: {formatRupiah(Math.round(i.amount * RATE))}</span>
+                  </div>
                 </li>
               ))}
             </ul>
-            <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-sm">
-              <span className="text-muted">Pendapatan belum dizakati</span>
-              <span className="num font-semibold">{formatRupiah(incomeBase)}</span>
+            <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3 text-sm">
+              <span className="min-w-0 text-muted">Pendapatan belum dizakati</span>
+              <span className="num shrink-0 text-right font-semibold">{formatRupiah(incomeBase)}</span>
             </div>
             <button className="btn-gold mt-3 w-full" disabled={!zakatUsaha} onClick={() => setPayUsaha(true)}>
               <HandCoins size={18} /> Bayar zakat pendapatan usaha {formatRupiah(zakatUsaha)}
@@ -223,7 +227,7 @@ export default function ZakatPage() {
           <ul className="divide-y divide-line">
             {paidList.map((t) => (
               <li key={t.id} className="flex justify-between gap-3 py-3 text-sm">
-                <span className="truncate">{formatDate(t.trx_date)} · {t.note || 'Zakat'}</span>
+                <span className="min-w-0 flex-1 break-words">{formatDate(t.trx_date)} · {t.note || 'Zakat'}</span>
                 <span className="num shrink-0">{formatRupiah(Number(t.amount))}</span>
               </li>
             ))}
@@ -273,11 +277,11 @@ function SettingsModal({ initialPrice, haulHijri, initialGrams, save, onClose }:
         <Field label="Nisab (gram emas)"><input className="input num" inputMode="decimal" value={grams} onChange={(e) => setGrams(e.target.value.replace(/[^\d.]/g, ''))} placeholder="85" /></Field>
         <p className="-mt-2 text-xs text-muted">Standar 85 gram (20 dinar). Kalau pendapat madzhab lain memakai 96 atau 126,25 gram, ganti di sini.</p>
         <Field label="Tanggal mulai haul (kalender hijriah)">
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-[80px_1fr_96px]">
             <select className="input" value={hd || 1} onChange={(e) => setH(`${hy || 1447}-${String(hm || 9).padStart(2, '0')}-${String(e.target.value).padStart(2, '0')}`)} aria-label="Tanggal hijriah">
               {Array.from({ length: daysInHijriMonth }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
             </select>
-            <select className="input" value={hm || 9} onChange={(e) => setH(`${hy || 1447}-${String(e.target.value).padStart(2, '0')}-${String(hd || 1).padStart(2, '0')}`)} aria-label="Bulan hijriah">
+            <select className="input col-span-2 order-first sm:order-none sm:col-span-1" value={hm || 9} onChange={(e) => setH(`${hy || 1447}-${String(e.target.value).padStart(2, '0')}-${String(hd || 1).padStart(2, '0')}`)} aria-label="Bulan hijriah">
               {['Muharam', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir', 'Rajab', 'Syaaban', 'Ramadan', 'Syawal', 'Dzulqaidah', 'Dzulhijjah'].map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
             </select>
             <select className="input" value={hy || 1447} onChange={(e) => setH(`${e.target.value}-${String(hm || 9).padStart(2, '0')}-${String(hd || 1).padStart(2, '0')}`)} aria-label="Tahun hijriah">

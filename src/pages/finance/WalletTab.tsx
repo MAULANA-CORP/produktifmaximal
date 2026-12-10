@@ -42,12 +42,21 @@ export default function WalletTab({ data, reload }: Props) {
       <Section
         title={showArchived ? 'Dompet diarsipkan' : 'Dompet saya'}
         action={
-          <div className="flex gap-2">
-            <button className="btn-ghost" onClick={() => setTransferOpen(true)} disabled={active.length < 2}>
-              <ArrowLeftRight size={16} /> <span className="hidden sm:inline">Transfer</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              className="btn-ghost px-3 text-xs sm:px-4 sm:text-sm"
+              onClick={() => setTransferOpen(true)}
+              disabled={active.length < 2}
+              aria-label="Transfer antar dompet"
+            >
+              <ArrowLeftRight size={16} /> <span>Transfer</span>
             </button>
-            <button className="btn-ghost" onClick={() => setForm('new')}>
-              <Plus size={16} /> <span className="hidden sm:inline">Dompet</span>
+            <button
+              className="btn-ghost px-3 text-xs sm:px-4 sm:text-sm"
+              onClick={() => setForm('new')}
+              aria-label="Tambah dompet"
+            >
+              <Plus size={16} /> <span>Dompet</span>
             </button>
           </div>
         }
@@ -68,7 +77,7 @@ export default function WalletTab({ data, reload }: Props) {
                       <IconBtn label="Edit dompet" onClick={() => setForm(a)}><Pencil size={16} /></IconBtn>
                     </div>
                   </div>
-                  <p className={`num mt-3 text-xl ${bal < 0 ? 'text-block-300' : ''}`}>{formatRupiah(bal)}</p>
+                  <p className={`num mt-3 break-words text-lg sm:text-xl ${bal < 0 ? 'text-block-300' : ''}`}>{formatRupiah(bal)}</p>
                 </li>
               );
             })}
@@ -197,7 +206,7 @@ function TransferModal({ open, onClose, accounts, data, reload }: { open: boolea
   return (
     <Modal title="Transfer antar dompet" open={open} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Dari">
             <select className="input" value={src} onChange={(e) => setFrom(e.target.value)}>
               {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
@@ -212,7 +221,7 @@ function TransferModal({ open, onClose, accounts, data, reload }: { open: boolea
         <p className="-mt-2 text-xs text-muted">Saldo {name(src)}: <span className="num">{formatRupiah(srcBal)}</span></p>
         <Field label="Jumlah"><MoneyInput value={amount} onChange={setAmount} autoFocus /></Field>
         {value > srcBal && <p className="-mt-2 text-xs text-warn-300">Jumlah melebihi saldo dompet asal.</p>}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Biaya admin"><MoneyInput value={fee} onChange={setFee} placeholder="Opsional" /></Field>
           <Field label="Tanggal"><input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
         </div>
@@ -249,17 +258,19 @@ function HistoryModal({ account, data, reload, onClose }: { account: Account; da
       {rows.length ? (
         <ul className="divide-y divide-line">
           {rows.map(({ t, after }) => (
-            <li key={t.id} className="flex items-center gap-3 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{t.note || t.category}</p>
-                <p className="num truncate text-xs text-muted">{formatDate(t.trx_date)} · {t.category} · saldo {formatRupiah(after)}</p>
+            <li key={t.id} className="flex flex-col gap-1.5 py-3">
+              <div className="flex items-start justify-between gap-3">
+                <p className="min-w-0 flex-1 break-words text-sm font-medium leading-snug line-clamp-2">{t.note || t.category}</p>
+                <span className={`num shrink-0 text-sm font-medium ${isTransfer(t) ? 'text-gold-300' : t.kind === 'masuk' ? 'text-pass-300' : 'text-block-300'}`}>
+                  {t.kind === 'masuk' ? '+' : '-'}{formatRupiah(Number(t.amount))}
+                </span>
               </div>
-              <span className={`num shrink-0 text-sm ${isTransfer(t) ? 'text-gold-300' : t.kind === 'masuk' ? 'text-pass-300' : 'text-block-300'}`}>
-                {t.kind === 'masuk' ? '+' : '-'}{formatRupiah(Number(t.amount))}
-              </span>
-              <button onClick={() => remove(t)} aria-label="Hapus" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-block-300">
-                <Trash2 size={15} />
-              </button>
+              <div className="flex items-center justify-between gap-2">
+                <p className="num min-w-0 flex-1 break-words text-xs text-muted">{formatDate(t.trx_date)} · {t.category} · saldo {formatRupiah(after)}</p>
+                <button onClick={() => remove(t)} aria-label="Hapus" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-block-300">
+                  <Trash2 size={15} />
+                </button>
+              </div>
             </li>
           ))}
         </ul>

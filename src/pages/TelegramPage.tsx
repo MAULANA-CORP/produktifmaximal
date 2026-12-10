@@ -81,13 +81,13 @@ export default function TelegramPage() {
             <form onSubmit={save} className="space-y-4">
               <Field label="Token bot">
                 <div className="relative">
-                  <input className="input pr-12 font-mono text-sm" type={showToken ? 'text' : 'password'} value={form.bot_token} onChange={(e) => set('bot_token', e.target.value)} placeholder="123456789:ABCdef..." autoComplete="off" />
+                  <input className="input pr-12 font-mono" type={showToken ? 'text' : 'password'} value={form.bot_token} onChange={(e) => set('bot_token', e.target.value)} placeholder="123456789:ABCdef..." autoComplete="off" />
                   <button type="button" onClick={() => setShowToken((v) => !v)} aria-label={showToken ? 'Sembunyikan token' : 'Tampilkan token'} className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:text-ink">
                     {showToken ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
               </Field>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label="Chat ID">
                   <input className="input num" inputMode="numeric" value={form.chat_id} onChange={(e) => set('chat_id', e.target.value)} placeholder="123456789" />
                 </Field>

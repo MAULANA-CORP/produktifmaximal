@@ -39,6 +39,8 @@ const groups: { title: string; items: Item[] }[] = [
   },
 ];
 
+const routeItems = groups.flatMap((g) => g.items);
+
 const bottomNav: Item[] = [
   { to: '/', label: 'Hari Ini', icon: Sun },
   { to: '/produktivitas', label: 'Tugas', icon: CheckSquare },
@@ -51,7 +53,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
     <nav className="space-y-6">
       {groups.map((g) => (
         <div key={g.title || 'home'}>
-          {g.title && <p className="mb-2 px-3 text-[11px] font-medium uppercase tracking-widest text-muted/70">{g.title}</p>}
+          {g.title && <p className="mb-2 px-3 text-[11px] font-medium uppercase tracking-widest text-muted">{g.title}</p>}
           <div className="space-y-1">
             {g.items.map(({ to, label, icon: Icon }) => (
               <NavLink
@@ -81,6 +83,7 @@ export default function AppShell() {
   const [drawer, setDrawer] = useState(false);
   const { pathname } = useLocation();
   const inBottomNav = bottomNav.some((i) => (i.to === '/' ? pathname === '/' : pathname.startsWith(i.to)));
+  const currentRouteLabel = routeItems.find((i) => (i.to === '/' ? pathname === '/' : pathname.startsWith(i.to)))?.label;
 
   useEffect(() => {
     if (!drawer) return;
@@ -108,14 +111,14 @@ export default function AppShell() {
         </div>
       </aside>
 
-      <header className="flex items-center justify-between border-b border-line px-4 py-3 lg:hidden">
-        <p className="font-display font-extrabold">Hidup Terpadu</p>
-        <button onClick={() => setDrawer(true)} aria-label="Buka menu" className="flex h-11 w-11 items-center justify-center text-muted hover:text-ink">
-          <Menu size={20} />
-        </button>
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
+        <p className="shrink-0 font-display font-extrabold">Hidup Terpadu</p>
+        {pathname !== '/' && currentRouteLabel && (
+          <span className="truncate text-xs font-medium text-gold-300">{currentRouteLabel}</span>
+        )}
       </header>
 
-      <main className="min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-8 lg:pb-12 lg:pt-10">
+      <main className="min-w-0 flex-1 px-3.5 pb-28 pt-5 sm:px-8 lg:pb-12 lg:pt-10">
         <div className="mx-auto max-w-6xl">
           <Outlet />
         </div>
@@ -145,7 +148,7 @@ export default function AppShell() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="safe-bottom absolute inset-y-0 right-0 flex w-[85%] max-w-xs animate-rise flex-col overflow-y-auto border-l border-line bg-surface p-6"
+            className="absolute inset-y-0 right-0 flex w-[85%] max-w-xs animate-rise flex-col overflow-y-auto border-l border-line bg-surface p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-6 flex items-center justify-between">

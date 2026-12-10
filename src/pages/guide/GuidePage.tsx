@@ -43,7 +43,7 @@ function Checklist({ block }: { block: Extract<GuideBlock, { type: 'checklist' }
           const done = checked.includes(i);
           return (
             <li key={item}>
-              <button onClick={() => toggle(i)} className={`flex min-h-[48px] w-full items-center gap-3 rounded-xl border px-3 text-left text-sm transition-colors ${done ? 'border-pass-300/40 bg-pass-900' : 'border-line hover:border-gold-300'}`}>
+              <button onClick={() => toggle(i)} className={`flex min-h-[48px] w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm leading-snug transition-colors ${done ? 'border-pass-300/40 bg-pass-900' : 'border-line hover:border-gold-300'}`}>
                 <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${done ? 'bg-pass-300 text-[#0B0B0B]' : 'border border-[#686868]'}`}>
                   {done && <Check size={14} />}
                 </span>

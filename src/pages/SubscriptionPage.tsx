@@ -61,25 +61,33 @@ export default function SubscriptionPage() {
               const urgent = s.active && left !== null && left <= (tab === 'bayar' ? 3 : 0);
               const tone = tab === 'bayar' ? { chip: 'bg-block-900 text-block-300', text: 'text-block-300' } : { chip: 'bg-pass-900 text-pass-300', text: 'text-pass-300' };
               return (
-                <li key={s.id} className={`group flex items-center gap-3 py-3 ${s.active ? '' : 'opacity-50'}`}>
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${urgent ? tone.chip : 'bg-subtle text-muted'}`}>
-                    <BellRing size={16} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{s.title}{s.subtitle ? ` · ${s.subtitle}` : ''}</p>
-                    <p className={`num truncate text-xs ${urgent ? tone.text : 'text-muted'}`}>
+                <li key={s.id} className={`group py-3.5 ${s.active ? '' : 'opacity-50'}`}>
+                  <div className="flex items-start gap-3">
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${urgent ? tone.chip : 'bg-subtle text-muted'}`}>
+                      <BellRing size={16} />
+                    </span>
+                    <p className="min-w-0 flex-1 break-words font-medium leading-snug line-clamp-2">
+                      {s.title}{s.subtitle ? ` · ${s.subtitle}` : ''}
+                    </p>
+                    <span className={`num shrink-0 text-sm font-medium sm:text-base ${tab === 'jual' ? 'text-pass-300' : ''}`}>
+                      {formatRupiah(s.amount)}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2 sm:pl-[52px]">
+                    <p className={`num min-w-0 flex-1 break-words text-xs ${urgent ? tone.text : 'text-muted'}`}>
                       {s.cycle} · {!s.active ? 'Dijeda' : !s.date ? 'Tanpa tanggal' : left! < 0 ? `Lewat ${formatDate(s.date)}` : left === 0 ? (tab === 'bayar' ? 'Jatuh tempo hari ini' : 'Tagih hari ini') : `${formatDate(s.date)} (${left} hari)`}
                     </p>
+                    <div className="flex shrink-0 items-center gap-1">
+                      {s.active && (
+                        <button onClick={() => setPaying(s)} aria-label={tab === 'bayar' ? 'Sudah dibayar' : 'Sudah ditagih'} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:border-pass-300 hover:text-pass-300">
+                          <Check size={16} />
+                        </button>
+                      )}
+                      <button onClick={() => setForm(s)} aria-label="Edit" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-gold-300 sm:opacity-0 sm:group-hover:opacity-100">
+                        <Pencil size={15} />
+                      </button>
+                    </div>
                   </div>
-                  <span className={`num shrink-0 ${tab === 'jual' ? 'text-pass-300' : ''}`}>{formatRupiah(s.amount)}</span>
-                  {s.active && (
-                    <button onClick={() => setPaying(s)} aria-label={tab === 'bayar' ? 'Sudah dibayar' : 'Sudah ditagih'} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:border-pass-300 hover:text-pass-300">
-                      <Check size={16} />
-                    </button>
-                  )}
-                  <button onClick={() => setForm(s)} aria-label="Edit" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:text-gold-300 sm:opacity-0 sm:group-hover:opacity-100">
-                    <Pencil size={15} />
-                  </button>
                 </li>
               );
             })}
@@ -139,7 +147,7 @@ function SubForm({ kind, row, reload, onClose }: { kind: Tab; row: Row | null; r
           <input className="input" value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder={kind === 'bayar' ? 'Opsional' : 'Maintenance website, hosting...'} />
         </Field>
         <Field label="Harga per siklus"><MoneyInput value={amount} onChange={setAmount} /></Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Siklus">
             <select className="input" value={cycle} onChange={(e) => setCycle(e.target.value)}>
               {cycles.map((c) => <option key={c}>{c}</option>)}
